@@ -48,7 +48,7 @@ Ta en uppgift i taget, uppifrån. Bocka av först när kontrollen är grön. Sta
   - Kontroll: `pnpm db:test` grönt. Lägg till `db:test` i `pnpm check`.
   - Filer: `supabase/tests/admins.test.sql`, `package.json`
 
-- [ ] **T9. Seed för lokal admin**
+- [x] **T9. Seed för lokal admin**
   - Krav: `seed.sql` skapar en lokal testanvändare med en påhittad adress (till exempel `anton@lokal.test`) och lägger den i `admins`. Ingen riktig e-post i repot.
   - Kontroll: efter `pnpm db:reset` finns testanvändaren i `admins`.
   - Filer: `supabase/seed.sql`
