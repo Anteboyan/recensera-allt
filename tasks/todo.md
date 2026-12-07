@@ -33,27 +33,27 @@ Ta en uppgift i taget, uppifrån. Bocka av först när kontrollen är grön. Sta
 
 ## Etapp 2: databasen
 
-- [ ] **T6. Supabase lokalt**
+- [x] **T6. Supabase lokalt**
   - Krav: Supabase CLI som dev-beroende, `supabase init`, skript `db:start`, `db:stop`, `db:reset`, `db:test`, `db:types`. Lokala nycklar i `.env.local`, mallen i `.env.example`.
   - Kontroll: `pnpm db:start` startar, `pnpm db:reset` körs utan fel.
-  - Filer: `supabase/config.toml`, `package.json`, `.env.example`
+  - Filer: `supabase/config.jsonc` (CLI 3 använder jsonc i stället för toml), `package.json`, `.env.example`
 
-- [ ] **T7. Tabellen `admins` och `is_admin()`**
+- [x] **T7. Tabellen `admins` och `is_admin()`**
   - Krav: migrering som skapar `admins (user_id uuid primary key references auth.users on delete cascade, skapad timestamptz default now())`. RLS på. Inga policies som låter `anon` eller `authenticated` läsa eller skriva tabellen. Funktionen `is_admin()` (security definer, säker `search_path`) returnerar sant om `auth.uid()` finns i `admins`. `grant execute` på funktionen till `authenticated`.
   - Kontroll: `pnpm db:reset` grönt. Tabellen syns i lokala panelen med RLS påslaget.
   - Filer: `supabase/migrations/<tid>_admins.sql`
 
-- [ ] **T8. pgTAP-tester för `admins`**
+- [x] **T8. pgTAP-tester för `admins`**
   - Krav: test att anonym användare inte kan läsa `admins`, att inloggad icke-admin inte kan läsa den, att `is_admin()` är falskt för icke-admin och sant för admin.
   - Kontroll: `pnpm db:test` grönt. Lägg till `db:test` i `pnpm check`.
   - Filer: `supabase/tests/admins.test.sql`, `package.json`
 
-- [ ] **T9. Seed för lokal admin**
+- [x] **T9. Seed för lokal admin**
   - Krav: `seed.sql` skapar en lokal testanvändare med en påhittad adress (till exempel `anton@lokal.test`) och lägger den i `admins`. Ingen riktig e-post i repot.
   - Kontroll: efter `pnpm db:reset` finns testanvändaren i `admins`.
   - Filer: `supabase/seed.sql`
 
-- [ ] **T10. Supabase-klienter och typer**
+- [x] **T10. Supabase-klienter och typer**
   - Krav: klient för server och för webbläsare enligt Supabase aktuella rekommendation för Next.js. `pnpm db:types` genererar `src/lib/supabase/types.ts`. `isAdmin()` i `src/lib/auth.ts`.
   - Kontroll: `pnpm typecheck` grönt. Enhetstest för `isAdmin()` med mockad klient.
   - Filer: `src/lib/supabase/*`, `src/lib/auth.ts`, `tests/unit/auth.test.ts`

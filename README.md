@@ -6,6 +6,7 @@ Recensera allt (arbetsnamn Allt) är en sajt där man kan recensera vad som hels
 
 - Node 24 (versionen står i `.nvmrc`)
 - pnpm, som aktiveras med corepack: `corepack enable`
+- Docker Desktop igång, för den lokala databasen (Supabase)
 
 ## Kommandon
 
@@ -16,8 +17,15 @@ pnpm lint        # ESLint
 pnpm typecheck   # TypeScript-kontroll
 pnpm test        # enhetstester (Vitest)
 pnpm test:e2e    # klicktester i webbläsare (Playwright)
-pnpm check       # lint, typecheck och test i följd, körs före varje commit
+pnpm check       # lint, typecheck, test och db:test i följd, körs före varje commit
 pnpm format      # formatera koden med Prettier
+pnpm db:start    # starta lokal Supabase (kräver Docker)
+pnpm db:stop     # stoppa lokal Supabase
+pnpm db:reset    # kör om alla migreringar och seed lokalt
+pnpm db:test     # databastester (pgTAP)
+pnpm db:types    # generera TypeScript-typer från databasen
 ```
 
 Första gången du kör `pnpm test:e2e` behöver Playwright en webbläsare: `pnpm exec playwright install chromium`.
+
+Lokala nycklar: kopiera `.env.example` till `.env.local` och fyll i värdena från `pnpm exec supabase status`. Lokala panelen (Studio) finns på http://127.0.0.1:54323.
