@@ -33,10 +33,10 @@ Ta en uppgift i taget, uppifrån. Bocka av först när kontrollen är grön. Sta
 
 ## Etapp 2: databasen
 
-- [ ] **T6. Supabase lokalt**
+- [x] **T6. Supabase lokalt**
   - Krav: Supabase CLI som dev-beroende, `supabase init`, skript `db:start`, `db:stop`, `db:reset`, `db:test`, `db:types`. Lokala nycklar i `.env.local`, mallen i `.env.example`.
   - Kontroll: `pnpm db:start` startar, `pnpm db:reset` körs utan fel.
-  - Filer: `supabase/config.toml`, `package.json`, `.env.example`
+  - Filer: `supabase/config.jsonc` (CLI 3 använder jsonc i stället för toml), `package.json`, `.env.example`
 
 - [ ] **T7. Tabellen `admins` och `is_admin()`**
   - Krav: migrering som skapar `admins (user_id uuid primary key references auth.users on delete cascade, skapad timestamptz default now())`. RLS på. Inga policies som låter `anon` eller `authenticated` läsa eller skriva tabellen. Funktionen `is_admin()` (security definer, säker `search_path`) returnerar sant om `auth.uid()` finns i `admins`. `grant execute` på funktionen till `authenticated`.
