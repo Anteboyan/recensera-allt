@@ -63,19 +63,20 @@ Ta en uppgift i taget, uppifrån. Bocka av först när kontrollen är grön. Sta
 ## Etapp 3: inloggning
 
 - [ ] **T11. Inloggningssida**
-  - Krav: `/kontrollrum/logga-in` med ett e-postfält och knappen "Skicka inloggningslänk". Bekräftelse: "Kolla din e-post". Vanlig registrering avstängd i Supabase-konfigurationen (`supabase/config.toml` lokalt).
+  - Krav: `/kontrollrum/logga-in` med ett e-postfält och knappen "Skicka inloggningslänk". Bekräftelse: "Kolla din e-post", samma svar även för okänd e-post. Vanlig registrering avstängd i Supabase-konfigurationen (`supabase/config.jsonc` lokalt, CLI 3 använder jsonc). Lokal `site_url` är `http://localhost:3000`. Egen e-postmall som pekar på `/kontrollrum/auth/bekrafta` med token hash. Playwright kör med `workers: 1` (testen delar e-postlåda).
   - Kontroll: klicktest att sidan visas och att formuläret går att skicka.
-  - Filer: `src/app/kontrollrum/logga-in/page.tsx`, `supabase/config.toml`, `tests/e2e/logga-in.spec.ts`
+  - Filer: `src/app/kontrollrum/logga-in/*`, `supabase/config.jsonc`, `supabase/templates/inloggningslank.html`, `playwright.config.ts`, `tests/e2e/logga-in.spec.ts`
 
 - [ ] **T12. Ta emot inloggningslänken**
   - Krav: route som tar emot länken från e-posten, skapar sessionen och skickar vidare till `/kontrollrum`. Felsida på svenska om länken är ogiltig eller gammal.
   - Kontroll: klicktest med lokal e-postlåda (Supabase CLI startar en): begär länk för testanvändaren, öppna länken, hamna på `/kontrollrum`.
-  - Filer: `src/app/kontrollrum/auth/*`, `tests/e2e/logga-in.spec.ts`
+  - Filer: `src/app/kontrollrum/auth/bekrafta/route.ts`, `src/app/kontrollrum/auth/fel/page.tsx`, `src/app/kontrollrum/page.tsx` (platshållare), `tests/e2e/hjalp/mailpit.ts`, `tests/e2e/logga-in.spec.ts`
 
 - [ ] **T13. Skydda kontrollrummet**
   - Krav: `/kontrollrum` och allt under (utom `logga-in` och `auth`) kräver inloggad admin. Ej inloggad skickas till `logga-in`. Inloggad icke-admin får "Du har inte tillgång hit" och loggas ut. Använd Next.js aktuella mekanism för att fånga förfrågningar (kolla dokumentationen). Kontrollrummet visar "Hej Anton" och en knapp "Logga ut".
-  - Kontroll: klicktester för alla tre fallen.
-  - Filer: `src/app/kontrollrum/page.tsx`, middleware/motsvarande, `tests/e2e/kontrollrum.spec.ts`
+  - Krav, forts.: proxyn (`src/proxy.ts`) förnyar sessionen med `getClaims()` och gör bara en snabb kontroll utan databasfråga. Den riktiga kontrollen görs i `requireAdmin()` som varje skyddad sida anropar. Seed får en påhittad icke-admin, `gast@lokal.test`.
+  - Kontroll: klicktester för alla tre fallen. `pnpm build` grönt.
+  - Filer: `src/proxy.ts`, `src/lib/supabase/proxy.ts`, `src/lib/auth.ts`, `src/app/kontrollrum/page.tsx`, `src/app/kontrollrum/auth/ingen-tillgang/route.ts`, `supabase/seed.sql`, `tests/e2e/kontrollrum.spec.ts`
 
 - [ ] **T14. Logga ut**
   - Krav: "Logga ut" avslutar sessionen och skickar till startsidan.
