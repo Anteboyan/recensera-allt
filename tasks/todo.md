@@ -62,7 +62,7 @@ Ta en uppgift i taget, uppifrån. Bocka av först när kontrollen är grön. Sta
 
 ## Etapp 3: inloggning
 
-- [ ] **T11. Inloggningssida**
+- [x] **T11. Inloggningssida**
   - Krav: `/kontrollrum/logga-in` med ett e-postfält och knappen "Skicka inloggningslänk". Bekräftelse: "Kolla din e-post", samma svar även för okänd e-post. Vanlig registrering avstängd i Supabase-konfigurationen (`supabase/config.jsonc` lokalt, CLI 3 använder jsonc). Lokal `site_url` är `http://localhost:3000`. Egen e-postmall som pekar på `/kontrollrum/auth/bekrafta` med token hash. Playwright kör med `workers: 1` (testen delar e-postlåda).
   - Kontroll: klicktest att sidan visas och att formuläret går att skicka.
   - Filer: `src/app/kontrollrum/logga-in/*`, `supabase/config.jsonc`, `supabase/templates/inloggningslank.html`, `playwright.config.ts`, `tests/e2e/logga-in.spec.ts`
