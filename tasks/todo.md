@@ -9,7 +9,7 @@ Ta en uppgift i taget, uppifrån. Bocka av först när kontrollen är grön. Sta
   - Kontroll: `pnpm dev` startar, `pnpm lint` och `pnpm typecheck` passerar.
   - Filer: `package.json`, `tsconfig.json`, `.eslintrc*`/`eslint.config.*`, `.prettierrc`, `.nvmrc`, `.gitignore`, `src/app/*`
 
-- [ ] **T2. Svensk startsida och designvariabler**
+- [x] **T2. Svensk startsida och designvariabler**
   - Krav: `lang="sv"` i layout. Startsidan visar rubriken "Allt". `src/styles/tokens.css` med CSS-variabler för färg, typsnitt och avstånd (grå platshållare, riktig formgivning kommer senare). Ingen Tailwind.
   - Kontroll: sidan visar "Allt", HTML har `lang="sv"`.
   - Filer: `src/app/layout.tsx`, `src/app/page.tsx`, `src/styles/tokens.css`
