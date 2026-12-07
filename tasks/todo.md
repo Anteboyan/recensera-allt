@@ -24,7 +24,7 @@ Ta en uppgift i taget, uppifrån. Bocka av först när kontrollen är grön. Sta
   - Kontroll: `pnpm test:e2e` grönt.
   - Filer: `playwright.config.ts`, `tests/e2e/startsida.spec.ts`
 
-- [ ] **T5. Kommandot `pnpm check`**
+- [x] **T5. Kommandot `pnpm check`**
   - Krav: skript för lint, typecheck och test samlade i `pnpm check` (db-tester läggs till i etapp 2). README med kort beskrivning och kommandon.
   - Kontroll: `pnpm check` grönt.
   - Filer: `package.json`, `README.md`
