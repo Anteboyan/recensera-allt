@@ -88,27 +88,27 @@ Ta en uppgift i taget, uppifrån. Bocka av först när kontrollen är grön. Sta
 ## Etapp 4: ut på nätet
 
 - [ ] **T15. GitHub Actions**
-  - Krav: arbetsflöde som på varje push och pull request kör `pnpm install`, `pnpm check` (med lokal Supabase i CI) och Playwright.
+  - Krav: arbetsflöde som på varje push och pull request kör `pnpm install`, startar lokal Supabase (utan tjänster vi inte använder), skapar `.env.local` från `supabase status -o env`, installerar Chromium och kör `pnpm check`, `pnpm build` och `pnpm test:e2e`. I CI körs klicktesten mot den byggda sajten (`pnpm start`), lokalt som förut mot `pnpm dev`. Inga hemligheter behövs på GitHub.
   - Kontroll: pull request visar gröna kontroller.
-  - Filer: `.github/workflows/ci.yml`
+  - Filer: `.github/workflows/ci.yml`, `playwright.config.ts`
 
-- [ ] **T16. Koppla den skarpa databasen** *(fråga först)*
-  - Krav: Anton ger projektets referens. `supabase link`, sedan `supabase db push` först efter Antons klartecken. Stäng av vanlig registrering i den skarpa panelen (Anton gör det, du beskriver var).
+- [ ] **T16. Koppla den skarpa databasen** *(fråga först, `/model opus`)*
+  - Krav: Anton kör `pnpm exec supabase login` själv och ger projektets referens. `supabase link`, sedan `supabase db push --dry-run` som Anton får se. Riktig `supabase db push` först efter Antons klartecken. Aldrig `--include-seed` och aldrig lokal konfiguration (`config.jsonc`) till molnet. Anton stänger av vanlig registrering i den skarpa panelen (du beskriver var).
   - Kontroll: tabellen `admins` och `is_admin()` finns i den skarpa databasen.
   - Filer: inga nya i repot
 
-- [ ] **T17. Anton som admin i produktion** *(fråga först)*
-  - Krav: skript `scripts/lagg-till-admin.ts` som tar e-post som argument och lägger användaren i `admins` med servicenyckeln. Körs en gång av Anton efter att han loggat in första gången. Ingen e-post sparas i repot.
-  - Kontroll: Anton finns i `admins` i produktion.
-  - Filer: `scripts/lagg-till-admin.ts`
+- [ ] **T17. Anton som admin i produktion** *(fråga först, `/model opus`)*
+  - Krav: skript `scripts/lagg-till-admin.ts` som tar e-post som argument, skapar användaren med bekräftad e-post om den inte finns och lägger den i `admins`. Körs av Anton en gång, *före* första inloggningen (inloggningen kan inte skapa konton). Körs med Node direkt (`node --env-file=.env.produktion.local scripts/lagg-till-admin.ts <e-post>`), inget nytt npm-paket. Servicenyckeln ligger bara i `.env.produktion.local` (stoppas av `.gitignore`) och raderas efteråt. Den får inget `NEXT_PUBLIC_`-namn, läggs inte i Vercel och importeras aldrig från `src/`. Ingen e-post sparas i repot.
+  - Kontroll: test mot lokal databas (användare skapas, hamnar i `admins`, en andra körning ger inget fel). Skarpt: Anton finns i `admins`. Byt sedan tillbaka till `/model opusplan`.
+  - Filer: `scripts/lagg-till-admin.ts`, `tests/unit/lagg-till-admin.test.ts`
 
 - [ ] **T18. Vercel** *(Anton gör kontot)*
-  - Krav: Anton skapar Vercel-konto och kopplar repot. Du listar exakt vilka miljövariabler som ska in och var. Lägg in Vercel-adresserna (skarp och förhandsadresser) som tillåtna omdirigeringar i Supabase Auth (Anton gör det, du beskriver var).
-  - Kontroll: en pull request får en förhandsadress, `main` får skarp adress.
+  - Krav: Anton skapar Vercel-konto och kopplar repot. Miljövariablerna `NEXT_PUBLIC_SUPABASE_URL` och `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` läggs in för Production och Preview före första bygget. I Supabase-panelen: Site URL sätts till den skarpa Vercel-adressen och e-postmallen från `supabase/templates/inloggningslank.html` klistras in för inloggningslänk (Anton gör det, du beskriver var). Inloggning görs bara skarpt och lokalt, inte på förhandsadresser (de delar den skarpa databasen). Anton använder samma e-post som på sitt Supabase-konto, eftersom Supabase inbyggda e-post bara skickar till teamets adresser (kontrollera).
+  - Kontroll: en pull request får en förhandsadress som visar "Allt", `main` får skarp adress.
   - Filer: eventuellt `vercel.json` (bara om det behövs)
 
 - [ ] **T19. Prova skarpt**
-  - Krav: Anton loggar in på den skarpa adressen. Uppdatera `SPEC.md` (grund: klar) och skriv en kort sammanfattning av vad som byggts.
+  - Krav: Anton loggar in på den skarpa adressen. Uppdatera `SPEC.md` (grund: klar) och skriv en kort sammanfattning av vad som byggts. Notera inför sakregister att förhandsversioner och skarp sajt delar databas, så migreringar i en pull request behöver en lösning.
   - Kontroll: Anton når `/kontrollrum` skarpt, en annan e-post gör det inte.
   - Filer: `SPEC.md`, `README.md`
 

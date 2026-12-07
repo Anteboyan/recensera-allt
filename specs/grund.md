@@ -88,7 +88,8 @@ Bara det som behövs för inloggning som admin. Övriga 11 tabeller i steg 1 kom
 - `admins (user_id uuid primärnyckel → auth.users, skapad timestamptz)`
 - Row Level Security påslaget. Ingen kan läsa eller skriva i `admins` via API:t, bara via servern med servicenyckel eller via funktionen `is_admin()`.
 - Funktionen `is_admin()` returnerar sant om inloggad användare finns i `admins`. Den används av alla senare regler.
-- Din rad läggs in via `seed.sql` lokalt och via ett engångsskript mot produktion (inte i en migrering, eftersom din e-post inte ska ligga i repot).
+- Din rad läggs in via `seed.sql` lokalt och via ett engångsskript mot produktion (inte i en migrering, eftersom din e-post inte ska ligga i repot). Skriptet skapar också ditt konto, eftersom registrering är avstängd och inloggningen inte kan skapa konton. Det körs före första inloggningen.
+- Inloggning görs skarpt och lokalt. Förhandsadresserna på Vercel delar den skarpa databasen och används bara för de publika sidorna.
 
 ## Kodstil
 
