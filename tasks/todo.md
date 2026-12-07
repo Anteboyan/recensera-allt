@@ -92,8 +92,8 @@ Ta en uppgift i taget, uppifrån. Bocka av först när kontrollen är grön. Sta
   - Kontroll: pull request visar gröna kontroller.
   - Filer: `.github/workflows/ci.yml`, `playwright.config.ts`
 
-- [ ] **T16. Koppla den skarpa databasen** *(fråga först, `/model opus`)*
-  - Krav: Anton kör `pnpm exec supabase login` själv och ger projektets referens. `supabase link`, sedan `supabase db push --dry-run` som Anton får se. Riktig `supabase db push` först efter Antons klartecken. Aldrig `--include-seed` och aldrig lokal konfiguration (`config.jsonc`) till molnet. Anton stänger av vanlig registrering i den skarpa panelen (du beskriver var).
+- [x] **T16. Koppla den skarpa databasen** *(fråga först, `/model opus`)*
+  - Krav: Anton kör `pnpm exec supabase login` själv och ger projektets referens. `supabase link`, sedan `supabase db push --remote --dry-run` som Anton får se. Riktig `supabase db push --remote` först efter Antons klartecken. Obs: utan `--remote` körs `db push` mot den lokala databasen i Supabase CLI 3. Aldrig `--include-seed` och aldrig lokal konfiguration (`config.jsonc`) till molnet. Anton stänger av vanlig registrering i den skarpa panelen (du beskriver var). Kontrolleras i T18 när den publika nyckeln finns (`/auth/v1/settings` ska visa `disable_signup: true`).
   - Kontroll: tabellen `admins` och `is_admin()` finns i den skarpa databasen.
   - Filer: inga nya i repot
 
