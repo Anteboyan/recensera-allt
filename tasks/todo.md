@@ -4,27 +4,27 @@ Ta en uppgift i taget, uppifrån. Bocka av först när kontrollen är grön. Sta
 
 ## Etapp 1: skelett lokalt
 
-- [ ] **T1. Skapa Next.js-projektet**
+- [x] **T1. Skapa Next.js-projektet**
   - Krav: Next.js med App Router, TypeScript strict, ESLint och Prettier, pnpm. Senaste stabila versioner (kolla dokumentationen). Node-version låst i `.nvmrc` och `package.json` (`engines`).
   - Kontroll: `pnpm dev` startar, `pnpm lint` och `pnpm typecheck` passerar.
   - Filer: `package.json`, `tsconfig.json`, `.eslintrc*`/`eslint.config.*`, `.prettierrc`, `.nvmrc`, `.gitignore`, `src/app/*`
 
-- [ ] **T2. Svensk startsida och designvariabler**
+- [x] **T2. Svensk startsida och designvariabler**
   - Krav: `lang="sv"` i layout. Startsidan visar rubriken "Allt". `src/styles/tokens.css` med CSS-variabler för färg, typsnitt och avstånd (grå platshållare, riktig formgivning kommer senare). Ingen Tailwind.
   - Kontroll: sidan visar "Allt", HTML har `lang="sv"`.
   - Filer: `src/app/layout.tsx`, `src/app/page.tsx`, `src/styles/tokens.css`
 
-- [ ] **T3. Vitest och första enhetstest**
+- [x] **T3. Vitest och första enhetstest**
   - Krav: Vitest uppsatt. En liten hjälpfunktion `formatDatum()` som ger svenska datum ("7 december 2026"), med test.
   - Kontroll: `pnpm test` grönt.
   - Filer: `vitest.config.ts`, `src/lib/datum.ts`, `tests/unit/datum.test.ts`
 
-- [ ] **T4. Playwright och första klicktest**
+- [x] **T4. Playwright och första klicktest**
   - Krav: Playwright uppsatt mot `localhost:3000`. Test: startsidan visar "Allt".
   - Kontroll: `pnpm test:e2e` grönt.
   - Filer: `playwright.config.ts`, `tests/e2e/startsida.spec.ts`
 
-- [ ] **T5. Kommandot `pnpm check`**
+- [x] **T5. Kommandot `pnpm check`**
   - Krav: skript för lint, typecheck och test samlade i `pnpm check` (db-tester läggs till i etapp 2). README med kort beskrivning och kommandon.
   - Kontroll: `pnpm check` grönt.
   - Filer: `package.json`, `README.md`
