@@ -87,7 +87,7 @@ Ta en uppgift i taget, uppifrån. Bocka av först när kontrollen är grön. Sta
 
 ## Etapp 4: ut på nätet
 
-- [ ] **T15. GitHub Actions**
+- [x] **T15. GitHub Actions**
   - Krav: arbetsflöde som på varje push och pull request kör `pnpm install`, startar lokal Supabase (utan tjänster vi inte använder), skapar `.env.local` från `supabase status -o env`, installerar Chromium och kör `pnpm check`, `pnpm build` och `pnpm test:e2e`. I CI körs klicktesten mot den byggda sajten (`pnpm start`), lokalt som förut mot `pnpm dev`. Inga hemligheter behövs på GitHub.
   - Kontroll: pull request visar gröna kontroller.
   - Filer: `.github/workflows/ci.yml`, `playwright.config.ts`
