@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Genereras av pnpm db:types.
+    "src/lib/supabase/types.ts",
   ]),
 ]);
 

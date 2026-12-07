@@ -11,3 +11,8 @@ tasks
 CLAUDE.md
 SPEC.md
 AGENTS.md
+
+# genererad av pnpm db:types
+src/lib/supabase/types.ts
+# skapad av Supabase CLI
+supabase/config.jsonc

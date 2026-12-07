@@ -53,7 +53,7 @@ Ta en uppgift i taget, uppifrån. Bocka av först när kontrollen är grön. Sta
   - Kontroll: efter `pnpm db:reset` finns testanvändaren i `admins`.
   - Filer: `supabase/seed.sql`
 
-- [ ] **T10. Supabase-klienter och typer**
+- [x] **T10. Supabase-klienter och typer**
   - Krav: klient för server och för webbläsare enligt Supabase aktuella rekommendation för Next.js. `pnpm db:types` genererar `src/lib/supabase/types.ts`. `isAdmin()` i `src/lib/auth.ts`.
   - Kontroll: `pnpm typecheck` grönt. Enhetstest för `isAdmin()` med mockad klient.
   - Filer: `src/lib/supabase/*`, `src/lib/auth.ts`, `tests/unit/auth.test.ts`
