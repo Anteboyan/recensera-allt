@@ -14,7 +14,7 @@ Ta en uppgift i taget, uppifrån. Bocka av först när kontrollen är grön. Sta
   - Kontroll: sidan visar "Allt", HTML har `lang="sv"`.
   - Filer: `src/app/layout.tsx`, `src/app/page.tsx`, `src/styles/tokens.css`
 
-- [ ] **T3. Vitest och första enhetstest**
+- [x] **T3. Vitest och första enhetstest**
   - Krav: Vitest uppsatt. En liten hjälpfunktion `formatDatum()` som ger svenska datum ("7 december 2026"), med test.
   - Kontroll: `pnpm test` grönt.
   - Filer: `vitest.config.ts`, `src/lib/datum.ts`, `tests/unit/datum.test.ts`
