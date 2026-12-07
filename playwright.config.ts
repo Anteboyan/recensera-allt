@@ -13,7 +13,8 @@ export default defineConfig({
   },
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
   webServer: {
-    command: "pnpm dev",
+    // I CI testas den byggda sajten (CI kör pnpm build först), som på Vercel.
+    command: process.env.CI ? "pnpm start" : "pnpm dev",
     port: 3000,
     reuseExistingServer: !process.env.CI,
   },

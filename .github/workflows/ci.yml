@@ -1,0 +1,65 @@
+# Automatiska kontroller på varje push och pull request.
+# Startar lokal Supabase i CI, så inga hemligheter behövs på GitHub.
+name: Kontroller
+
+on:
+  push:
+  pull_request:
+
+# Avbryt en äldre körning på samma gren när en ny startar.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  kontroller:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      CI: true
+    steps:
+      - uses: actions/checkout@v7
+
+      # pnpm-versionen läses från packageManager i package.json.
+      - uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Installera beroenden
+        run: pnpm install --frozen-lockfile
+
+      # Bara det som testen behöver: databas, inloggning, API och e-postlåda (Mailpit).
+      - name: Starta lokal Supabase
+        run: pnpm exec supabase start -x studio,imgproxy,realtime,storage-api,edge-runtime,logflare,vector,supavisor
+
+      - name: Skapa .env.local från lokala nycklar
+        run: |
+          pnpm exec supabase status -o env > /tmp/supabase.env
+          url=$(grep '^API_URL=' /tmp/supabase.env | cut -d= -f2- | tr -d '"')
+          key=$(grep '^PUBLISHABLE_KEY=' /tmp/supabase.env | cut -d= -f2- | tr -d '"')
+          test -n "$url" && test -n "$key"
+          printf 'NEXT_PUBLIC_SUPABASE_URL=%s\nNEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=%s\n' "$url" "$key" > .env.local
+
+      - name: pnpm check
+        run: pnpm check
+
+      - name: Bygg sajten
+        run: pnpm build
+
+      - name: Installera Chromium
+        run: pnpm exec playwright install --with-deps chromium
+
+      # I CI körs klicktesten mot den byggda sajten (pnpm start), se playwright.config.ts.
+      - name: Klicktester
+        run: pnpm test:e2e
+
+      - name: Spara Playwright-spår vid fel
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-spar
+          path: test-results/
+          retention-days: 7
