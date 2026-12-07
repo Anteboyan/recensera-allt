@@ -38,7 +38,7 @@ Ta en uppgift i taget, uppifrån. Bocka av först när kontrollen är grön. Sta
   - Kontroll: `pnpm db:start` startar, `pnpm db:reset` körs utan fel.
   - Filer: `supabase/config.jsonc` (CLI 3 använder jsonc i stället för toml), `package.json`, `.env.example`
 
-- [ ] **T7. Tabellen `admins` och `is_admin()`**
+- [x] **T7. Tabellen `admins` och `is_admin()`**
   - Krav: migrering som skapar `admins (user_id uuid primary key references auth.users on delete cascade, skapad timestamptz default now())`. RLS på. Inga policies som låter `anon` eller `authenticated` läsa eller skriva tabellen. Funktionen `is_admin()` (security definer, säker `search_path`) returnerar sant om `auth.uid()` finns i `admins`. `grant execute` på funktionen till `authenticated`.
   - Kontroll: `pnpm db:reset` grönt. Tabellen syns i lokala panelen med RLS påslaget.
   - Filer: `supabase/migrations/<tid>_admins.sql`
