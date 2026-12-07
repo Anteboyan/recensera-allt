@@ -43,7 +43,7 @@ Ta en uppgift i taget, uppifrån. Bocka av först när kontrollen är grön. Sta
   - Kontroll: `pnpm db:reset` grönt. Tabellen syns i lokala panelen med RLS påslaget.
   - Filer: `supabase/migrations/<tid>_admins.sql`
 
-- [ ] **T8. pgTAP-tester för `admins`**
+- [x] **T8. pgTAP-tester för `admins`**
   - Krav: test att anonym användare inte kan läsa `admins`, att inloggad icke-admin inte kan läsa den, att `is_admin()` är falskt för icke-admin och sant för admin.
   - Kontroll: `pnpm db:test` grönt. Lägg till `db:test` i `pnpm check`.
   - Filer: `supabase/tests/admins.test.sql`, `package.json`

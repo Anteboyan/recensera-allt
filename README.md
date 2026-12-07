@@ -17,7 +17,7 @@ pnpm lint        # ESLint
 pnpm typecheck   # TypeScript-kontroll
 pnpm test        # enhetstester (Vitest)
 pnpm test:e2e    # klicktester i webbläsare (Playwright)
-pnpm check       # lint, typecheck och test i följd, körs före varje commit
+pnpm check       # lint, typecheck, test och db:test i följd, körs före varje commit
 pnpm format      # formatera koden med Prettier
 pnpm db:start    # starta lokal Supabase (kräver Docker)
 pnpm db:stop     # stoppa lokal Supabase
