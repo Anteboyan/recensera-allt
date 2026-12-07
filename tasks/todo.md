@@ -4,7 +4,7 @@ Ta en uppgift i taget, uppifrån. Bocka av först när kontrollen är grön. Sta
 
 ## Etapp 1: skelett lokalt
 
-- [ ] **T1. Skapa Next.js-projektet**
+- [x] **T1. Skapa Next.js-projektet**
   - Krav: Next.js med App Router, TypeScript strict, ESLint och Prettier, pnpm. Senaste stabila versioner (kolla dokumentationen). Node-version låst i `.nvmrc` och `package.json` (`engines`).
   - Kontroll: `pnpm dev` startar, `pnpm lint` och `pnpm typecheck` passerar.
   - Filer: `package.json`, `tsconfig.json`, `.eslintrc*`/`eslint.config.*`, `.prettierrc`, `.nvmrc`, `.gitignore`, `src/app/*`
