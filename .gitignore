@@ -1,0 +1,29 @@
+# beroenden
+node_modules/
+.pnpm-store/
+
+# Next.js
+.next/
+out/
+next-env.d.ts
+*.tsbuildinfo
+
+# miljövariabler (bara .env.example committas)
+.env
+.env*.local
+
+# tester
+test-results/
+playwright-report/
+blob-report/
+playwright/.cache/
+coverage/
+
+# Supabase
+supabase/.branches/
+supabase/.temp/
+
+# system
+.DS_Store
+*.log
+.vercel
