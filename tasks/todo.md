@@ -67,7 +67,7 @@ Ta en uppgift i taget, uppifrån. Bocka av först när kontrollen är grön. Sta
   - Kontroll: klicktest att sidan visas och att formuläret går att skicka.
   - Filer: `src/app/kontrollrum/logga-in/*`, `supabase/config.jsonc`, `supabase/templates/inloggningslank.html`, `playwright.config.ts`, `tests/e2e/logga-in.spec.ts`
 
-- [ ] **T12. Ta emot inloggningslänken**
+- [x] **T12. Ta emot inloggningslänken**
   - Krav: route som tar emot länken från e-posten, skapar sessionen och skickar vidare till `/kontrollrum`. Felsida på svenska om länken är ogiltig eller gammal.
   - Kontroll: klicktest med lokal e-postlåda (Supabase CLI startar en): begär länk för testanvändaren, öppna länken, hamna på `/kontrollrum`.
   - Filer: `src/app/kontrollrum/auth/bekrafta/route.ts`, `src/app/kontrollrum/auth/fel/page.tsx`, `src/app/kontrollrum/page.tsx` (platshållare), `tests/e2e/hjalp/mailpit.ts`, `tests/e2e/logga-in.spec.ts`
