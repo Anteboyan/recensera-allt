@@ -4,6 +4,7 @@ import { sendLoginLink } from "./actions";
 
 const MESSAGES: Record<string, string> = {
   okant: "Något gick fel. Försök igen om en stund.",
+  "ingen-tillgang": "Du har inte tillgång hit",
 };
 
 async function Status({ searchParams }: PageProps<"/kontrollrum/logga-in">) {

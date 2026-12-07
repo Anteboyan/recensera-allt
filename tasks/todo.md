@@ -72,7 +72,7 @@ Ta en uppgift i taget, uppifrån. Bocka av först när kontrollen är grön. Sta
   - Kontroll: klicktest med lokal e-postlåda (Supabase CLI startar en): begär länk för testanvändaren, öppna länken, hamna på `/kontrollrum`.
   - Filer: `src/app/kontrollrum/auth/bekrafta/route.ts`, `src/app/kontrollrum/auth/fel/page.tsx`, `src/app/kontrollrum/page.tsx` (platshållare), `tests/e2e/hjalp/mailpit.ts`, `tests/e2e/logga-in.spec.ts`
 
-- [ ] **T13. Skydda kontrollrummet**
+- [x] **T13. Skydda kontrollrummet**
   - Krav: `/kontrollrum` och allt under (utom `logga-in` och `auth`) kräver inloggad admin. Ej inloggad skickas till `logga-in`. Inloggad icke-admin får "Du har inte tillgång hit" och loggas ut. Använd Next.js aktuella mekanism för att fånga förfrågningar (kolla dokumentationen). Kontrollrummet visar "Hej Anton" och en knapp "Logga ut".
   - Krav, forts.: proxyn (`src/proxy.ts`) förnyar sessionen med `getClaims()` och gör bara en snabb kontroll utan databasfråga. Den riktiga kontrollen görs i `requireAdmin()` som varje skyddad sida anropar. Seed får en påhittad icke-admin, `gast@lokal.test`.
   - Kontroll: klicktester för alla tre fallen. `pnpm build` grönt.

@@ -23,7 +23,7 @@ export async function createClient() {
             );
           } catch {
             // Anropat från en serverkomponent, som inte får sätta cookies.
-            // Går bra så länge proxyn förnyar sessionen (kommer i etapp 3).
+            // Går bra eftersom proxyn (src/proxy.ts) förnyar sessionen.
           }
         },
       },

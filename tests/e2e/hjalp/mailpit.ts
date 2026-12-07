@@ -28,16 +28,21 @@ export async function getLoginLink(email: string): Promise<string> {
   return link;
 }
 
-// Hela flödet: begär länk, hämta den i e-postlådan och öppna den.
-export async function logIn(page: Page, email: string) {
-  await clearMailbox();
-  // Lokalt släpper Supabase bara ett brev per sekund och adress
-  // (max_frequency i config.jsonc). Försök igen om förra testet nyss bad om ett.
+// Fyller i och skickar inloggningsformuläret tills "Kolla din e-post" syns.
+// Lokalt släpper Supabase bara ett brev per sekund och adress
+// (max_frequency i config.jsonc), så försök igen om förra testet nyss bad om ett.
+export async function requestLoginLink(page: Page, email: string) {
   await expect(async () => {
     await page.goto("/kontrollrum/logga-in");
     await page.getByLabel("E-post").fill(email);
     await page.getByRole("button", { name: "Skicka inloggningslänk" }).click();
     await expect(page.getByText("Kolla din e-post")).toBeVisible({ timeout: 1000 });
   }).toPass({ timeout: 10_000 });
+}
+
+// Hela flödet: begär länk, hämta den i e-postlådan och öppna den.
+export async function logIn(page: Page, email: string) {
+  await clearMailbox();
+  await requestLoginLink(page, email);
   await page.goto(await getLoginLink(email));
 }

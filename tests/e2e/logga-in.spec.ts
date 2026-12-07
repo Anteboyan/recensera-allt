@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-import { getLoginLink, logIn } from "./hjalp/mailpit";
+import { getLoginLink, logIn, requestLoginLink } from "./hjalp/mailpit";
 
 test.describe("inloggningssidan", () => {
   test("visar formuläret", async ({ page }) => {
@@ -11,10 +11,7 @@ test.describe("inloggningssidan", () => {
   });
 
   test("bekräftar när formuläret skickas", async ({ page }) => {
-    await page.goto("/kontrollrum/logga-in");
-    await page.getByLabel("E-post").fill("anton@lokal.test");
-    await page.getByRole("button", { name: "Skicka inloggningslänk" }).click();
-    await expect(page.getByText("Kolla din e-post")).toBeVisible();
+    await requestLoginLink(page, "anton@lokal.test");
   });
 
   test("ger samma svar för en okänd adress", async ({ page }) => {
