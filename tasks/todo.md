@@ -19,7 +19,7 @@ Ta en uppgift i taget, uppifrån. Bocka av först när kontrollen är grön. Sta
   - Kontroll: `pnpm test` grönt.
   - Filer: `vitest.config.ts`, `src/lib/datum.ts`, `tests/unit/datum.test.ts`
 
-- [ ] **T4. Playwright och första klicktest**
+- [x] **T4. Playwright och första klicktest**
   - Krav: Playwright uppsatt mot `localhost:3000`. Test: startsidan visar "Allt".
   - Kontroll: `pnpm test:e2e` grönt.
   - Filer: `playwright.config.ts`, `tests/e2e/startsida.spec.ts`
