@@ -42,4 +42,15 @@ test.describe("kontrollrummet", () => {
     await expect(page).toHaveURL("/kontrollrum");
     expect(await hasSession(context)).toBe(true);
   });
+
+  test("Logga ut avslutar sessionen och skickar till startsidan", async ({ page, context }) => {
+    await logIn(page, "anton@lokal.test");
+    await expect(page).toHaveURL("/kontrollrum");
+    await page.getByRole("button", { name: "Logga ut" }).click();
+    await expect(page).toHaveURL("/");
+    expect(await hasSession(context)).toBe(false);
+
+    await page.goto("/kontrollrum");
+    await expect(page).toHaveURL("/kontrollrum/logga-in");
+  });
 });

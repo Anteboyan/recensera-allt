@@ -78,7 +78,7 @@ Ta en uppgift i taget, uppifrån. Bocka av först när kontrollen är grön. Sta
   - Kontroll: klicktester för alla tre fallen. `pnpm build` grönt.
   - Filer: `src/proxy.ts`, `src/lib/supabase/proxy.ts`, `src/lib/auth.ts`, `src/app/kontrollrum/page.tsx`, `src/app/kontrollrum/auth/ingen-tillgang/route.ts`, `supabase/seed.sql`, `tests/e2e/kontrollrum.spec.ts`
 
-- [ ] **T14. Logga ut**
+- [x] **T14. Logga ut**
   - Krav: "Logga ut" avslutar sessionen och skickar till startsidan.
   - Kontroll: klicktest.
   - Filer: `src/app/kontrollrum/*`, `tests/e2e/kontrollrum.spec.ts`
