@@ -9,12 +9,12 @@ Ta en uppgift i taget, uppifrån. Bocka av först när kontrollen är grön. Sta
   - Kontroll: enhetstest för adressfunktionen, klicktesterna för inloggning gröna lokalt.
   - Filer: `src/lib/inloggning-adress.ts`, `src/app/kontrollrum/logga-in/actions.ts`, `supabase/templates/inloggningslank.html`, `supabase/config.jsonc`, `tests/unit/inloggning-adress.test.ts`
 
-- [ ] **T20. Skapa staging-projektet** *(Anton gör det, fråga först)*
+- [x] **T20. Skapa staging-projektet** *(Anton gör det, fråga först)*
   - Krav: Anton skapar ett nytt Supabase-projekt i EU, till exempel `recensera-allt-staging`. Samma inställningar som det skarpa: Data API på, automatisk API-åtkomst för nya tabeller av, automatisk RLS på, vanlig registrering av, SMTP via Resend, e-postmallen från `supabase/templates/inloggningslank.html` (versionen från T22a). Du beskriver var i panelen. Kontrollera gratisnivåns gränser (antal projekt, när ett projekt pausas) i aktuell dokumentation.
   - Kontroll: projektet finns och `/auth/v1/settings` visar `disable_signup: true`.
   - Filer: inga i repot
 
-- [ ] **T21. Migreringar och admin i staging** *(fråga först)*
+- [x] **T21. Migreringar och admin i staging** *(fråga först)*
   - Krav: `supabase link` mot staging, `db push --remote --dry-run` som Anton får se, sedan riktig push. `scripts/lagg-till-admin.ts` körs mot staging med en egen fil `.env.staging.local` (stoppas av `.gitignore`, raderas efteråt). Länka tillbaka till det skarpa projektet efteråt, eller skriv i README vilket projekt som är länkat.
   - Kontroll: `admins` och `is_admin()` finns i staging, Anton finns i `admins`.
   - Filer: `.gitignore` (om `.env.staging.local` inte redan stoppas)
