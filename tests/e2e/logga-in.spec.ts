@@ -33,7 +33,9 @@ test.describe("inloggningslänken", () => {
   test("ger en svensk felsida när länken är ogiltig", async ({ page }) => {
     await page.goto("/kontrollrum/auth/bekrafta?token_hash=finns-inte&type=email");
     await expect(page).toHaveURL("/kontrollrum/auth/fel");
-    await expect(page.getByRole("heading", { level: 1, name: "Länken fungerar inte" })).toBeVisible();
+    await expect(
+      page.getByRole("heading", { level: 1, name: "Länken fungerar inte" }),
+    ).toBeVisible();
     await expect(page.getByRole("link", { name: "Till inloggningen" })).toHaveAttribute(
       "href",
       "/kontrollrum/logga-in",

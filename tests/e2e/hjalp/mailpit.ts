@@ -14,7 +14,9 @@ export async function getLoginLink(email: string): Promise<string> {
     .poll(
       async () => {
         const query = encodeURIComponent(`to:${email}`);
-        const search = await fetch(`${MAILPIT}/search?query=${query}&limit=1`).then((r) => r.json());
+        const search = await fetch(`${MAILPIT}/search?query=${query}&limit=1`).then((r) =>
+          r.json(),
+        );
         const id = search.messages?.[0]?.ID;
         if (!id) return "";
         const message = await fetch(`${MAILPIT}/message/${id}`).then((r) => r.json());
