@@ -7,7 +7,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(22);
+select plan(24);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-00000000a001', 'admin@test.test'),
@@ -185,6 +185,32 @@ select throws_ok(
   '23514',
   null,
   'Slug får inte börja eller sluta med bindestreck'
+);
+
+-- De elva toppkategorierna (T26).
+select results_eq(
+  $$select namn collate "default", slug from public.saker
+    where toppkategori and status = 'synlig' and skapad_av is null
+    order by slug collate "C"$$,
+  $$values
+    ('Göranden och vanor', 'goranden-och-vanor'),
+    ('Händelser och ögonblick', 'handelser-och-ogonblick'),
+    ('Känslor och tillstånd', 'kanslor-och-tillstand'),
+    ('Kultur', 'kultur'),
+    ('Människor och roller', 'manniskor-och-roller'),
+    ('Mat och dryck', 'mat-och-dryck'),
+    ('Natur', 'natur'),
+    ('Platser', 'platser'),
+    ('Sinnesintryck', 'sinnesintryck'),
+    ('Tider', 'tider'),
+    ('Ting', 'ting')$$,
+  'De elva toppkategorierna finns, synliga och med rätt slug'
+);
+
+select is(
+  (select count(*)::int from public.saker where toppkategori),
+  11,
+  'Det finns exakt elva toppkategorier'
 );
 
 select * from finish();

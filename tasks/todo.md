@@ -43,7 +43,7 @@ Ta en uppgift i taget, uppifrån. Bocka av först när kontrollen är grön. Sta
   - Kontroll: `pnpm db:test` grönt med test för läsning per roll, skrivning per roll, att ingen kan radera och att namn krockar oavsett skiftläge.
   - Filer: `supabase/migrations/<tid>_saker.sql`, `supabase/tests/saker.test.sql`, `src/lib/supabase/types.ts`
 
-- [ ] **T26. De elva toppkategorierna**
+- [x] **T26. De elva toppkategorierna**
   - Krav: migrering som lägger in Platser, Natur, Tider, Händelser och ögonblick, Göranden och vanor, Känslor och tillstånd, Sinnesintryck, Mat och dryck, Ting, Människor och roller, Kultur med `toppkategori = true`, status `synlig` och slug enligt `slugify()`. `skapad_av` är tom.
   - Kontroll: pgTAP-test att alla elva finns och är toppkategorier.
   - Filer: `supabase/migrations/<tid>_toppkategorier.sql`, `supabase/tests/saker.test.sql`
