@@ -1,51 +1,55 @@
-# Plan: grund
+# Plan: sakregister
 
-Bygger `specs/grund.md` i fyra etapper. Varje etapp slutar med en kontrollpunkt där Claude Code stannar och Anton provar själv.
+Bygger `specs/sakregister.md` i fyra etapper. Numreringen fortsätter från grund (etapp 1–4, T1–T19), som ligger i `tasks/arkiv/`. Varje etapp slutar med en kontrollpunkt där Claude Code stannar och Anton provar själv. Från etapp 6 körs etappens migreringar mot staging vid kontrollpunkten och mot skarpt först efter Antons klartecken, före merge (rutinen i specen).
 
-## Etapp 1: skelett lokalt
+## Etapp 5: testmiljö
 
-Ett Next.js-projekt som startar på datorn, med tester och kodkontroll på plats från början.
+Ett staging-projekt i Supabase som förhandsadresserna på Vercel pekar på, så att migreringar kan provas innan de körs skarpt.
 
-- Uppgifter: T1–T5
-- Gren: `etapp-1-skelett`
+- Uppgifter: T20–T23
+- Gren: `etapp-5-testmiljo`
+- Kräver Antons händer: skapa projektet, inställningar i Supabase-panelen och Vercel, klartecken före varje `db push`.
 
-**Kontrollpunkt 1:** Anton kör `pnpm dev`, öppnar `localhost:3000` och ser "Allt". `pnpm check` och `pnpm test:e2e` är gröna.
+**Kontrollpunkt 5:** Anton öppnar en förhandsadress, loggar in mot staging och når `/kontrollrum`. Den skarpa sajten är opåverkad.
 
-## Etapp 2: databasen
+## Etapp 6: saker
 
-Lokal Supabase med första tabellen, säkerhetsregler och tester för dem.
+Tabellen `saker`, de elva toppkategorierna och kontrollrummets lista och formulär för saker.
 
-- Uppgifter: T6–T10
-- Gren: `etapp-2-databas`
-- Kräver: Docker igång.
+- Uppgifter: T24–T27
+- Gren: `etapp-6-saker`
 
-**Kontrollpunkt 2:** `pnpm db:start`, `pnpm db:reset` och `pnpm db:test` fungerar. Anton kan öppna den lokala Supabase-panelen och se tabellen `admins` med RLS påslaget.
+**Kontrollpunkt 6:** Anton skapar, ändrar och döljer en sak lokalt och på förhandsadressen. De elva toppkategorierna syns i listan.
 
-## Etapp 3: inloggning
+## Etapp 7: alias och taggar
 
-Anton loggar in med e-postlänk och kommer in i kontrollrummet. Andra kommer inte in.
+Andra namn på saker, regeln att namn och alias inte får krocka, och fria taggar.
 
-- Uppgifter: T11–T14
-- Gren: `etapp-3-inloggning`
+- Uppgifter: T28–T30
+- Gren: `etapp-7-alias-taggar`
+- Föreslå `/model opus` för T28 (trigger över två tabeller).
 
-**Kontrollpunkt 3:** Lokalt loggar Anton in på `/kontrollrum/logga-in`, hämtar länken i den lokala e-postlådan som Supabase CLI startar, och hamnar i `/kontrollrum`. En annan e-post skickas tillbaka.
+**Kontrollpunkt 7:** Anton lägger till aliaset "Måndagar" och taggen "jobbigt" på Måndag. Ett alias som krockar med ett saknamn ger ett felmeddelande på svenska.
 
-## Etapp 4: ut på nätet
+## Etapp 8: trädet
 
-Automatiska kontroller på GitHub, den skarpa databasen och publicering på Vercel.
+Föräldrar och barn med databasregler för cykler och primär förälder, brödsmulor, och till sist allt ut skarpt.
 
-- Uppgifter: T15–T19
-- Gren: `etapp-4-publicering`
-- Kräver Antons händer: Vercel-konto, nycklar från Supabase, godkännande innan något körs mot produktion.
+- Uppgifter: T31–T34
+- Gren: `etapp-8-tradet`
+- Föreslå `/model opus` för T31 och T32 (svåraste databaslogiken hittills).
 
-**Kontrollpunkt 4 (grund klar):** Anton öppnar sajtens skarpa adress på Vercel, ser "Allt" och kan logga in på `/kontrollrum` med sin e-post. En pull request visar gröna kontroller och får en förhandsadress som visar "Allt". Inloggning görs bara skarpt och lokalt, eftersom förhandsadresserna delar den skarpa databasen.
+**Kontrollpunkt 8 (sakregister klart):** Anton gör testet under "Klart när" i specen, skarpt.
 
 ## Risker
 
 | Risk | Vad vi gör |
 |---|---|
-| Versioner av Next.js och Supabase har ändrats sedan specen skrevs | Läs aktuell dokumentation innan T1, T6 och T13. Använd det som gäller nu, inte minnet. |
-| Supabase inbyggda e-post har låg gräns | Räcker för Anton ensam. Ny avsändare beslutas inför steg 2. |
-| Inloggning fungerar lokalt men inte skarpt | Site URL och e-postmallen i Supabase måste matcha den skarpa Vercel-adressen. Egen uppgift (T18). |
-| Inloggningen kan inte skapa Antons konto (registrering avstängd) | Skriptet i T17 skapar användaren och gör den till admin före första inloggningen. |
-| Förhandsversioner använder den skarpa databasen | Ingen inloggning på förhandsadresser. Separat testdatabas beslutas inför sakregister. |
+| Trädreglerna (cykler, exakt en primär) är den svåraste databaslogiken hittills | Egen etapp, Opus, pgTAP-test skrivs först för varje regel. "Minst en primär" kontrolleras i slutet av transaktionen. |
+| Namnkrock mellan två tabeller går inte att lösa med en vanlig unik-regel | Trigger på båda tabellerna. Två samtidiga skrivningar kan i teorin slinka förbi, men med Anton ensam är det försumbart. Kan stängas med lås senare. |
+| Svensk sortering i databasen (ICU) finns kanske inte i Supabase | Kontrolleras i T25. Annars sorteras i koden med `Intl.Collator("sv")`. |
+| Staging och skarpt glider isär | Samma migreringar i samma ordning, alltid `--dry-run` först. Staging får återställas om det behövs. |
+| Gratisprojekt i Supabase pausas efter en tids inaktivitet | Anton väcker staging i panelen vid behov. Gränserna kontrolleras i T20. |
+| Supabase stöder kanske inte jokertecken för Vercels förhandsadresser i tillåtna omdirigeringar | Kontrolleras i T22 mot aktuell dokumentation. Annars läggs grenadressen in för hand. |
+| Ändringar av alias, taggar och relationer loggas inte förrän `logg` finns | Godtagbart med Anton ensam. Saker raderas aldrig, bara döljs. |
+| Formulärvalidering frestar till nytt paket | Ingen ny dependency utan fråga. Enkel egen validering räcker. |
