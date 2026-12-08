@@ -35,8 +35,37 @@ Lokala nycklar: kopiera `.env.example` till `.env.local` och fyll i värdena fr�
 ## Skarpt
 
 - Sajten ligger på https://recensera-allt.vercel.app och byggs om av Vercel när något slås ihop med `main`.
-- Varje pull request får en förhandsadress från Vercel. Förhandsadresserna delar den skarpa databasen, så där loggar man inte in.
+- Varje pull request får en förhandsadress från Vercel. Förhandsadresserna pratar med en egen testdatabas (staging, se nedan), så där går det att logga in och prova nya tabeller utan att röra den skarpa databasen.
 - Varje push och pull request körs genom kontrollerna i GitHub Actions (`.github/workflows/ci.yml`), med lokal Supabase och utan hemligheter.
-- Den skarpa databasen ligger i Supabase. Migreringar körs med `pnpm exec supabase db push --remote` efter en `--dry-run`. Utan `--remote` körs kommandot mot den lokala databasen.
-- Vanlig registrering är avstängd. En ny admin läggs till med `node --env-file=.env.produktion.local scripts/lagg-till-admin.ts <e-post>`. Filen innehåller `SUPABASE_URL` och `SUPABASE_SECRET_KEY` och raderas efteråt. Servicenyckeln får aldrig in i repot, i `src/` eller i Vercel.
+- Den skarpa databasen ligger i Supabase. Migreringar körs enligt rutinen nedan, alltid med `--dry-run` först.
+- Vanlig registrering är avstängd. En ny admin läggs till med `node --env-file=.env.produktion.local scripts/lagg-till-admin.ts <e-post>` (mot staging: `.env.staging.local`). Filen innehåller `SUPABASE_URL` och `SUPABASE_SECRET_KEY` och raderas efteråt. Servicenyckeln får aldrig in i repot, i `src/` eller i Vercel.
+- Inloggningslänken går till den adress man loggar in från: koden skickar med adressen och mallen använder `{{ .RedirectTo }}`. Den skarpa panelen i Supabase har fortfarande den äldre mallen med `{{ .SiteURL }}`, vilket fungerar skarpt. Byts den måste `https://recensera-allt.vercel.app/**` först läggas in under Authentication, URL Configuration i det skarpa projektet.
 - Inloggningsbreven skickas via Resend (SMTP inställt i Supabase-panelen). Tills en egen domän finns är avsändaren `onboarding@resend.dev`, och breven når bara adressen som Resend-kontot är registrerat med.
+
+## Staging och migreringar
+
+| | Supabase-projekt | Används av |
+|---|---|---|
+| Skarpt | `Recensera allt` (`wzjyofrteerhldoeubjg`) | https://recensera-allt.vercel.app (Vercel, Production) |
+| Staging | `recensera-allt-staging` (`lhxovclttyiopyvgnqcj`) | Förhandsadresserna (Vercel, Preview) |
+
+I Vercel har `NEXT_PUBLIC_SUPABASE_URL` och `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` ett värde för Production (skarpt) och ett för Preview (staging), båda av typen Config. I Supabase-projektet för staging är Site URL grenadressen för etapp 5 och Redirect URLs `https://*-recensera-allt.vercel.app/**`.
+
+**Länkat projekt:** Supabase CLI är normalt länkat mot **staging**. Kontrollera alltid före en push:
+
+```
+cat supabase/.temp/project-ref    # lhxovclttyiopyvgnqcj = staging, wzjyofrteerhldoeubjg = skarpt
+```
+
+**Rutin för varje pull request med nya migreringar:**
+
+1. Lokalt och i CI gröna (`pnpm check`). CI kör alla migreringar från noll.
+2. Staging: `pnpm exec supabase db push --remote --dry-run`. Anton ser listan och ger klartecken. Sedan `pnpm exec supabase db push --remote`. Anton provar förhandsadressen.
+3. Skarpt, före sammanslagning: `pnpm exec supabase link --project-ref wzjyofrteerhldoeubjg`, samma dry-run, nytt klartecken från Anton, push. Länka sedan tillbaka till staging (`--project-ref lhxovclttyiopyvgnqcj`). Sedan merge.
+4. Migreringar ska vara **tilläggande**: nya tabeller, kolumner och regler, inget som tas bort eller döps om i samma steg. Då fungerar den skarpa sajtens gamla kod under minuterna mellan push och publicering.
+
+CLI:t kallar projektets huvudgren "production" i sina utskrifter, även för staging. Det är projektnamnet och ref-koden som visar vilket projekt det gäller.
+
+**Staging pausas** efter en veckas inaktivitet (Supabases gratisnivå, kontrollerat 8 december 2026, högst två aktiva gratisprojekt). Då slutar förhandsadresserna fungera tills projektet väcks i Supabase.
+
+**Om lokal Supabase inte startar** efter en `supabase link` och klagar på en Docker-bild som inte finns (till exempel `postgrest:v17.1`): CLI:t har sparat det länkade projektets versioner i `supabase/.temp/`. Flytta undan `supabase/.temp/rest-version` och kör `pnpm db:start` igen.

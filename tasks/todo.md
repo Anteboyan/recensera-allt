@@ -4,22 +4,27 @@ Ta en uppgift i taget, uppifrån. Bocka av först när kontrollen är grön. Sta
 
 ## Etapp 5: testmiljö
 
-- [ ] **T20. Skapa staging-projektet** *(Anton gör det, fråga först)*
-  - Krav: Anton skapar ett nytt Supabase-projekt i EU, till exempel `recensera-allt-staging`. Samma inställningar som det skarpa: Data API på, automatisk API-åtkomst för nya tabeller av, automatisk RLS på, vanlig registrering av, SMTP via Resend, e-postmallen från `supabase/templates/inloggningslank.html`. Du beskriver var i panelen. Kontrollera gratisnivåns gränser (antal projekt, när ett projekt pausas) i aktuell dokumentation.
+- [x] **T22a. Inloggningslänken följer adressen** *(görs först, mallen behövs i T20)*
+  - Krav: `sendLoginLink` skickar `emailRedirectTo` till `<adress>/kontrollrum/auth/bekrafta`. Adressen väljs av en ren funktion: förhandsadress (`VERCEL_ENV=preview`) ger `https://` + `VERCEL_BRANCH_URL`, skarpt ger `https://` + `VERCEL_PROJECT_PRODUCTION_URL`, annars adressen i anropet. Mallen använder `{{ .RedirectTo }}`. Lokala `additional_redirect_urls` släpper igenom `localhost:3000`. Den skarpa panelen rörs inte.
+  - Kontroll: enhetstest för adressfunktionen, klicktesterna för inloggning gröna lokalt.
+  - Filer: `src/lib/inloggning-adress.ts`, `src/app/kontrollrum/logga-in/actions.ts`, `supabase/templates/inloggningslank.html`, `supabase/config.jsonc`, `tests/unit/inloggning-adress.test.ts`
+
+- [x] **T20. Skapa staging-projektet** *(Anton gör det, fråga först)*
+  - Krav: Anton skapar ett nytt Supabase-projekt i EU, till exempel `recensera-allt-staging`. Samma inställningar som det skarpa: Data API på, automatisk API-åtkomst för nya tabeller av, automatisk RLS på, vanlig registrering av, SMTP via Resend, e-postmallen från `supabase/templates/inloggningslank.html` (versionen från T22a). Du beskriver var i panelen. Kontrollera gratisnivåns gränser (antal projekt, när ett projekt pausas) i aktuell dokumentation.
   - Kontroll: projektet finns och `/auth/v1/settings` visar `disable_signup: true`.
   - Filer: inga i repot
 
-- [ ] **T21. Migreringar och admin i staging** *(fråga först)*
+- [x] **T21. Migreringar och admin i staging** *(fråga först)*
   - Krav: `supabase link` mot staging, `db push --remote --dry-run` som Anton får se, sedan riktig push. `scripts/lagg-till-admin.ts` körs mot staging med en egen fil `.env.staging.local` (stoppas av `.gitignore`, raderas efteråt). Länka tillbaka till det skarpa projektet efteråt, eller skriv i README vilket projekt som är länkat.
   - Kontroll: `admins` och `is_admin()` finns i staging, Anton finns i `admins`.
   - Filer: `.gitignore` (om `.env.staging.local` inte redan stoppas)
 
-- [ ] **T22. Förhandsadresserna pekar på staging** *(Anton gör det i Vercel och Supabase, fråga först)*
-  - Krav: i Vercel får miljön Preview stagings `NEXT_PUBLIC_SUPABASE_URL` och `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`. Production rörs inte. I stagings panel: Site URL och tillåtna omdirigeringar för Vercels förhandsadresser (kontrollera i aktuell dokumentation om jokertecken stöds). Bygg om en förhandsadress efteråt.
+- [x] **T22. Förhandsadresserna pekar på staging** *(Anton gör det i Vercel och Supabase, fråga först)*
+  - Krav: i Vercel får miljön Preview stagings `NEXT_PUBLIC_SUPABASE_URL` och `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`. Production rörs inte. I stagings panel: Site URL (etappens grenadress) och tillåten omdirigering `https://*-<team-slug>.vercel.app/**` (jokertecken stöds enligt Supabases dokumentation, kontrollerat 8 december 2026). Bygg om en förhandsadress efteråt.
   - Kontroll: Anton loggar in på en förhandsadress och når `/kontrollrum`. Den skarpa adressen fungerar som förut.
   - Filer: inga i repot
 
-- [ ] **T23. Skriv ner rutinen**
+- [x] **T23. Skriv ner rutinen**
   - Krav: rutinen för migreringar (lokalt och CI, staging med dry-run, skarpt före merge, bara tilläggande migreringar) i `README.md` under "Skarpt" och kort i `CLAUDE.md`. Ta bort meningen om att förhandsadresser delar den skarpa databasen.
   - Kontroll: Anton läser och känner igen stegen.
   - Filer: `README.md`, `CLAUDE.md`

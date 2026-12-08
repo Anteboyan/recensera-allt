@@ -8,6 +8,7 @@ Del 2 av 7 i steg 1. Godkänd av Anton 8 december 2026. Kartan finns i `SPEC.md`
 - **Gränssnitt:** bara kontrollrummet. Publika saksidor och kategorisidor byggs i `bladdra`, sök i `sok`.
 - **Huvudfacken:** de elva läggs in som toppkategorier via en migrering, med namnen ur kravspecen. De går att döpa om senare.
 - **Logg:** tabellen `logg` väntar till `kontrollrum`. Saker raderas aldrig, de döljs.
+- **Inloggning på förhandsadresser (beslutat 9 december 2026):** koden skickar med vilken adress inloggningslänken ska gå till, och mallen använder `{{ .RedirectTo }}` i stället för `{{ .SiteURL }}`. På en förhandsadress blir det grenens fasta adress (`VERCEL_BRANCH_URL`), skarpt den skarpa adressen och lokalt den adress man står på. Stagings lista över tillåtna omdirigeringar får jokertecknet `https://*-<team-slug>.vercel.app/**`. Den skarpa panelen behåller den gamla mallen tills den byts med ett eget klartecken.
 
 ## Antaganden att bekräfta
 
