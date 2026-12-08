@@ -19,7 +19,7 @@ Ta en uppgift i taget, uppifrån. Bocka av först när kontrollen är grön. Sta
   - Kontroll: `admins` och `is_admin()` finns i staging, Anton finns i `admins`.
   - Filer: `.gitignore` (om `.env.staging.local` inte redan stoppas)
 
-- [ ] **T22. Förhandsadresserna pekar på staging** *(Anton gör det i Vercel och Supabase, fråga först)*
+- [x] **T22. Förhandsadresserna pekar på staging** *(Anton gör det i Vercel och Supabase, fråga först)*
   - Krav: i Vercel får miljön Preview stagings `NEXT_PUBLIC_SUPABASE_URL` och `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`. Production rörs inte. I stagings panel: Site URL (etappens grenadress) och tillåten omdirigering `https://*-<team-slug>.vercel.app/**` (jokertecken stöds enligt Supabases dokumentation, kontrollerat 8 december 2026). Bygg om en förhandsadress efteråt.
   - Kontroll: Anton loggar in på en förhandsadress och når `/kontrollrum`. Den skarpa adressen fungerar som förut.
   - Filer: inga i repot
