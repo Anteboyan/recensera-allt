@@ -9,7 +9,7 @@ Bara Anton använder sajten. Han lägger in saker, skriver omdömen och sköter 
 | Del | Ansvar | Bygger på | Spec | Status |
 |---|---|---|---|---|
 | grund | Repo, Next.js, Supabase, admin-inloggning, publicering | – | `specs/grund.md` | Klar |
-| sakregister | Saker, trädet, alias, taggar | grund | – | Nästa, spec skrivs |
+| sakregister | Saker, trädet, alias, taggar | grund | `specs/sakregister.md` | Spec godkänd, byggs |
 | omdomen | Omdömen, snitt, viktat betyg, saksiffror | sakregister | – | Väntar |
 | sok | Fulltext på svenska, stavning, betydelsesök | sakregister | – | Väntar |
 | bladdra | Saksidor, kategorisidor, topplistor, enkel startsida | omdomen, sok | – | Väntar |
@@ -18,7 +18,7 @@ Bara Anton använder sajten. Han lägger in saker, skriver omdömen och sköter 
 
 **Byggordning:** grund → sakregister → omdomen och sok → bladdra → kontrollrum → ai-ordning.
 
-**Att lösa i specen för sakregister:** förhandsversionerna på Vercel och den skarpa sajten delar samma databas. En pull request med nya migreringar kan därför inte provas på sin förhandsadress utan att röra den skarpa databasen. Specen behöver bestämma hur migreringar ska provas och köras skarpt.
+**Testdatabas (beslutat 8 december 2026):** förhandsadresserna på Vercel får ett eget staging-projekt i Supabase. Nya migreringar körs där först och mot den skarpa databasen före merge, efter Antons klartecken. Rutinen står i `specs/sakregister.md` och sätts upp i etapp 5.
 
 ## Steg 2 och 3
 

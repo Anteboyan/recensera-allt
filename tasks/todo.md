@@ -1,115 +1,94 @@
-# Att göra: grund
+# Att göra: sakregister
 
-Ta en uppgift i taget, uppifrån. Bocka av först när kontrollen är grön. Stanna vid varje kontrollpunkt.
+Ta en uppgift i taget, uppifrån. Bocka av först när kontrollen är grön. Stanna vid varje kontrollpunkt. Grundens uppgifter (T1–T19) ligger i `tasks/arkiv/grund-todo.md`.
 
-## Etapp 1: skelett lokalt
+## Etapp 5: testmiljö
 
-- [x] **T1. Skapa Next.js-projektet**
-  - Krav: Next.js med App Router, TypeScript strict, ESLint och Prettier, pnpm. Senaste stabila versioner (kolla dokumentationen). Node-version låst i `.nvmrc` och `package.json` (`engines`).
-  - Kontroll: `pnpm dev` startar, `pnpm lint` och `pnpm typecheck` passerar.
-  - Filer: `package.json`, `tsconfig.json`, `.eslintrc*`/`eslint.config.*`, `.prettierrc`, `.nvmrc`, `.gitignore`, `src/app/*`
+- [ ] **T20. Skapa staging-projektet** *(Anton gör det, fråga först)*
+  - Krav: Anton skapar ett nytt Supabase-projekt i EU, till exempel `recensera-allt-staging`. Samma inställningar som det skarpa: Data API på, automatisk API-åtkomst för nya tabeller av, automatisk RLS på, vanlig registrering av, SMTP via Resend, e-postmallen från `supabase/templates/inloggningslank.html`. Du beskriver var i panelen. Kontrollera gratisnivåns gränser (antal projekt, när ett projekt pausas) i aktuell dokumentation.
+  - Kontroll: projektet finns och `/auth/v1/settings` visar `disable_signup: true`.
+  - Filer: inga i repot
 
-- [x] **T2. Svensk startsida och designvariabler**
-  - Krav: `lang="sv"` i layout. Startsidan visar rubriken "Allt". `src/styles/tokens.css` med CSS-variabler för färg, typsnitt och avstånd (grå platshållare, riktig formgivning kommer senare). Ingen Tailwind.
-  - Kontroll: sidan visar "Allt", HTML har `lang="sv"`.
-  - Filer: `src/app/layout.tsx`, `src/app/page.tsx`, `src/styles/tokens.css`
+- [ ] **T21. Migreringar och admin i staging** *(fråga först)*
+  - Krav: `supabase link` mot staging, `db push --remote --dry-run` som Anton får se, sedan riktig push. `scripts/lagg-till-admin.ts` körs mot staging med en egen fil `.env.staging.local` (stoppas av `.gitignore`, raderas efteråt). Länka tillbaka till det skarpa projektet efteråt, eller skriv i README vilket projekt som är länkat.
+  - Kontroll: `admins` och `is_admin()` finns i staging, Anton finns i `admins`.
+  - Filer: `.gitignore` (om `.env.staging.local` inte redan stoppas)
 
-- [x] **T3. Vitest och första enhetstest**
-  - Krav: Vitest uppsatt. En liten hjälpfunktion `formatDatum()` som ger svenska datum ("7 december 2026"), med test.
-  - Kontroll: `pnpm test` grönt.
-  - Filer: `vitest.config.ts`, `src/lib/datum.ts`, `tests/unit/datum.test.ts`
+- [ ] **T22. Förhandsadresserna pekar på staging** *(Anton gör det i Vercel och Supabase, fråga först)*
+  - Krav: i Vercel får miljön Preview stagings `NEXT_PUBLIC_SUPABASE_URL` och `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`. Production rörs inte. I stagings panel: Site URL och tillåtna omdirigeringar för Vercels förhandsadresser (kontrollera i aktuell dokumentation om jokertecken stöds). Bygg om en förhandsadress efteråt.
+  - Kontroll: Anton loggar in på en förhandsadress och når `/kontrollrum`. Den skarpa adressen fungerar som förut.
+  - Filer: inga i repot
 
-- [x] **T4. Playwright och första klicktest**
-  - Krav: Playwright uppsatt mot `localhost:3000`. Test: startsidan visar "Allt".
-  - Kontroll: `pnpm test:e2e` grönt.
-  - Filer: `playwright.config.ts`, `tests/e2e/startsida.spec.ts`
+- [ ] **T23. Skriv ner rutinen**
+  - Krav: rutinen för migreringar (lokalt och CI, staging med dry-run, skarpt före merge, bara tilläggande migreringar) i `README.md` under "Skarpt" och kort i `CLAUDE.md`. Ta bort meningen om att förhandsadresser delar den skarpa databasen.
+  - Kontroll: Anton läser och känner igen stegen.
+  - Filer: `README.md`, `CLAUDE.md`
 
-- [x] **T5. Kommandot `pnpm check`**
-  - Krav: skript för lint, typecheck och test samlade i `pnpm check` (db-tester läggs till i etapp 2). README med kort beskrivning och kommandon.
-  - Kontroll: `pnpm check` grönt.
-  - Filer: `package.json`, `README.md`
+**→ Kontrollpunkt 5.** Öppna pull request för etapp 5 och stanna.
 
-**→ Kontrollpunkt 1.** Öppna pull request för etapp 1 och stanna.
+## Etapp 6: saker
 
-## Etapp 2: databasen
+- [ ] **T24. `slugify()`**
+  - Krav: `slugify(namn)` enligt specen: små bokstäver, å och ä blir a, ö blir o, allt annat än a–z och 0–9 blir bindestreck, inga bindestreck i kanterna. Test först.
+  - Kontroll: `pnpm test` grönt med fall som "Första måndagen på året", "Ljud i köket", "  Åre  " och "Göteborg/Mölndal".
+  - Filer: `src/lib/slug.ts`, `tests/unit/slug.test.ts`
 
-- [x] **T6. Supabase lokalt**
-  - Krav: Supabase CLI som dev-beroende, `supabase init`, skript `db:start`, `db:stop`, `db:reset`, `db:test`, `db:types`. Lokala nycklar i `.env.local`, mallen i `.env.example`.
-  - Kontroll: `pnpm db:start` startar, `pnpm db:reset` körs utan fel.
-  - Filer: `supabase/config.jsonc` (CLI 3 använder jsonc i stället för toml), `package.json`, `.env.example`
+- [ ] **T25. Tabellen `saker`**
+  - Krav: migrering med enum `sak_status`, tabellen enligt specen, unikt index på `lower(trim(namn))` och på `slug`, RLS och grants i samma fil (`select` till `anon` och `authenticated`, `insert` och `update` till `authenticated`, ingen `delete`). Regler: besökare ser bara `synlig`, admin ser allt och får skriva. Kontrollera om svensk ICU-sortering finns i Supabase. `pnpm db:types` efteråt. pgTAP först.
+  - Kontroll: `pnpm db:test` grönt med test för läsning per roll, skrivning per roll, att ingen kan radera och att namn krockar oavsett skiftläge.
+  - Filer: `supabase/migrations/<tid>_saker.sql`, `supabase/tests/saker.test.sql`, `src/lib/supabase/types.ts`
 
-- [x] **T7. Tabellen `admins` och `is_admin()`**
-  - Krav: migrering som skapar `admins (user_id uuid primary key references auth.users on delete cascade, skapad timestamptz default now())`. RLS på. Inga policies som låter `anon` eller `authenticated` läsa eller skriva tabellen. Funktionen `is_admin()` (security definer, säker `search_path`) returnerar sant om `auth.uid()` finns i `admins`. `grant execute` på funktionen till `authenticated`.
-  - Kontroll: `pnpm db:reset` grönt. Tabellen syns i lokala panelen med RLS påslaget.
-  - Filer: `supabase/migrations/<tid>_admins.sql`
+- [ ] **T26. De elva toppkategorierna**
+  - Krav: migrering som lägger in Platser, Natur, Tider, Händelser och ögonblick, Göranden och vanor, Känslor och tillstånd, Sinnesintryck, Mat och dryck, Ting, Människor och roller, Kultur med `toppkategori = true`, status `synlig` och slug enligt `slugify()`. `skapad_av` är tom.
+  - Kontroll: pgTAP-test att alla elva finns och är toppkategorier.
+  - Filer: `supabase/migrations/<tid>_toppkategorier.sql`, `supabase/tests/saker.test.sql`
 
-- [x] **T8. pgTAP-tester för `admins`**
-  - Krav: test att anonym användare inte kan läsa `admins`, att inloggad icke-admin inte kan läsa den, att `is_admin()` är falskt för icke-admin och sant för admin.
-  - Kontroll: `pnpm db:test` grönt. Lägg till `db:test` i `pnpm check`.
-  - Filer: `supabase/tests/admins.test.sql`, `package.json`
+- [ ] **T27. Saker i kontrollrummet**
+  - Krav: `/kontrollrum/saker` listar alla saker i svensk ordning med status. "Ny sak" med namn och beskrivning, slug skapas automatiskt. Redigera namn, beskrivning och status ("Dölj" sätter `dold`). Serverfunktioner anropar `requireAdmin()` först. Namnkrock ger "Det finns redan en sak som heter …". Länk från kontrollrummets startsida.
+  - Kontroll: klicktester för skapa, ändra, dölja och namnkrock. `pnpm build` grönt.
+  - Filer: `src/app/kontrollrum/saker/*`, `src/lib/saker/*`, `tests/unit/saker-validering.test.ts`, `tests/e2e/saker.spec.ts`
 
-- [x] **T9. Seed för lokal admin**
-  - Krav: `seed.sql` skapar en lokal testanvändare med en påhittad adress (till exempel `anton@lokal.test`) och lägger den i `admins`. Ingen riktig e-post i repot.
-  - Kontroll: efter `pnpm db:reset` finns testanvändaren i `admins`.
-  - Filer: `supabase/seed.sql`
+**→ Kontrollpunkt 6.** Öppna pull request för etapp 6, kör migreringarna mot staging (dry-run, klartecken, push) och stanna. Efter Antons klartecken: samma sak skarpt, sedan merge.
 
-- [x] **T10. Supabase-klienter och typer**
-  - Krav: klient för server och för webbläsare enligt Supabase aktuella rekommendation för Next.js. `pnpm db:types` genererar `src/lib/supabase/types.ts`. `isAdmin()` i `src/lib/auth.ts`.
-  - Kontroll: `pnpm typecheck` grönt. Enhetstest för `isAdmin()` med mockad klient.
-  - Filer: `src/lib/supabase/*`, `src/lib/auth.ts`, `tests/unit/auth.test.ts`
+## Etapp 7: alias och taggar
 
-**→ Kontrollpunkt 2.** Öppna pull request för etapp 2 och stanna.
+- [ ] **T28. Tabellen `alias` och namnkrocksregeln** *(föreslå `/model opus`)*
+  - Krav: migrering för `alias` med RLS och grants. Unikt index på `lower(trim(namn))`. Trigger på både `saker` och `alias` som stoppar ett namn som redan finns i den andra tabellen, med ett tydligt felmeddelande. Besökare ser alias till synliga saker. pgTAP först.
+  - Kontroll: `pnpm db:test` grönt med test för alias mot sak, sak mot alias, olika skiftläge, läsning per roll och att alias försvinner med sin sak.
+  - Filer: `supabase/migrations/<tid>_alias.sql`, `supabase/tests/alias.test.sql`, `src/lib/supabase/types.ts`
 
-## Etapp 3: inloggning
+- [ ] **T29. Tabellerna `taggar` och `sak_taggar`**
+  - Krav: migrering för båda med RLS och grants enligt specen. Unikt på taggens namn och slug, unikt par i `sak_taggar`. `satt_av` sätts till `auth.uid()` som standard. pgTAP först.
+  - Kontroll: `pnpm db:test` grönt med test för läsning och skrivning per roll och dubbletter.
+  - Filer: `supabase/migrations/<tid>_taggar.sql`, `supabase/tests/taggar.test.sql`, `src/lib/supabase/types.ts`
 
-- [x] **T11. Inloggningssida**
-  - Krav: `/kontrollrum/logga-in` med ett e-postfält och knappen "Skicka inloggningslänk". Bekräftelse: "Kolla din e-post", samma svar även för okänd e-post. Vanlig registrering avstängd i Supabase-konfigurationen (`supabase/config.jsonc` lokalt, CLI 3 använder jsonc). Lokal `site_url` är `http://localhost:3000`. Egen e-postmall som pekar på `/kontrollrum/auth/bekrafta` med token hash. Playwright kör med `workers: 1` (testen delar e-postlåda).
-  - Kontroll: klicktest att sidan visas och att formuläret går att skicka.
-  - Filer: `src/app/kontrollrum/logga-in/*`, `supabase/config.jsonc`, `supabase/templates/inloggningslank.html`, `playwright.config.ts`, `tests/e2e/logga-in.spec.ts`
+- [ ] **T30. Alias och taggar i kontrollrummet**
+  - Krav: på `/kontrollrum/saker/[id]`: lägg till och ta bort alias, välj befintlig tagg eller skapa ny, ta bort tagg från saken. Krock ger ett svenskt felmeddelande.
+  - Kontroll: klicktester för alias, krock och taggar.
+  - Filer: `src/app/kontrollrum/saker/[id]/*`, `src/lib/saker/*`, `tests/e2e/saker.spec.ts`
 
-- [x] **T12. Ta emot inloggningslänken**
-  - Krav: route som tar emot länken från e-posten, skapar sessionen och skickar vidare till `/kontrollrum`. Felsida på svenska om länken är ogiltig eller gammal.
-  - Kontroll: klicktest med lokal e-postlåda (Supabase CLI startar en): begär länk för testanvändaren, öppna länken, hamna på `/kontrollrum`.
-  - Filer: `src/app/kontrollrum/auth/bekrafta/route.ts`, `src/app/kontrollrum/auth/fel/page.tsx`, `src/app/kontrollrum/page.tsx` (platshållare), `tests/e2e/hjalp/mailpit.ts`, `tests/e2e/logga-in.spec.ts`
+**→ Kontrollpunkt 7.** Öppna pull request för etapp 7, kör migreringarna mot staging och stanna. Efter Antons klartecken: samma sak skarpt, sedan merge. Föreslå `/model opusplan` igen.
 
-- [x] **T13. Skydda kontrollrummet**
-  - Krav: `/kontrollrum` och allt under (utom `logga-in` och `auth`) kräver inloggad admin. Ej inloggad skickas till `logga-in`. Inloggad icke-admin får "Du har inte tillgång hit" och loggas ut. Använd Next.js aktuella mekanism för att fånga förfrågningar (kolla dokumentationen). Kontrollrummet visar "Hej Anton" och en knapp "Logga ut".
-  - Krav, forts.: proxyn (`src/proxy.ts`) förnyar sessionen med `getClaims()` och gör bara en snabb kontroll utan databasfråga. Den riktiga kontrollen görs i `requireAdmin()` som varje skyddad sida anropar. Seed får en påhittad icke-admin, `gast@lokal.test`.
-  - Kontroll: klicktester för alla tre fallen. `pnpm build` grönt.
-  - Filer: `src/proxy.ts`, `src/lib/supabase/proxy.ts`, `src/lib/auth.ts`, `src/app/kontrollrum/page.tsx`, `src/app/kontrollrum/auth/ingen-tillgang/route.ts`, `supabase/seed.sql`, `tests/e2e/kontrollrum.spec.ts`
+## Etapp 8: trädet
 
-- [x] **T14. Logga ut**
-  - Krav: "Logga ut" avslutar sessionen och skickar till startsidan.
-  - Kontroll: klicktest.
-  - Filer: `src/app/kontrollrum/*`, `tests/e2e/kontrollrum.spec.ts`
+- [ ] **T31. Tabellen `sak_relationer` och trädreglerna** *(föreslå `/model opus`)*
+  - Krav: migrering med enum för typ och status, tabellen, RLS och grants. Regler: unikt par, ingen sak är sin egen förälder, cykelspärr (trigger med rekursiv fråga), högst en primär (unikt delindex), minst en primär (trigger som kontrolleras i slutet av transaktionen), toppkategori får ingen förälder. Besökare ser bara `godkand` där båda sakerna är synliga. pgTAP först, ett test per regel.
+  - Kontroll: `pnpm db:test` grönt.
+  - Filer: `supabase/migrations/<tid>_sak_relationer.sql`, `supabase/tests/tradet.test.sql`, `src/lib/supabase/types.ts`
 
-**→ Kontrollpunkt 3.** Öppna pull request för etapp 3 och stanna. Visa Anton hur han loggar in lokalt och var den lokala e-postlådan finns.
+- [ ] **T32. Funktioner för trädet** *(föreslå `/model opus`)*
+  - Krav: `koppla_foralder()`, `byt_primar_foralder()` (bara admin, säker `search_path`) och `brodsmulor()` (`security invoker`). `grant execute` uttryckligen. pgTAP först.
+  - Kontroll: `pnpm db:test` grönt med test för första föräldern blir primär, byte av primär, icke-admin nekas, brödsmulor genom flera nivåer och att en dold förälder inte syns för besökare.
+  - Filer: `supabase/migrations/<tid>_tradfunktioner.sql`, `supabase/tests/tradet.test.sql`, `src/lib/supabase/types.ts`
 
-## Etapp 4: ut på nätet
+- [ ] **T33. Trädet i kontrollrummet**
+  - Krav: på `/kontrollrum/saker/[id]`: brödsmulor överst, lista över föräldrar (primär markerad) och barn, lägg till förälder (sök bland saker), välj typ, byt primär, ta bort koppling. Fel från databasen (cykel, toppkategori) visas på svenska.
+  - Kontroll: klicktest för exemplet i specens "Klart när" och för en cykel som stoppas.
+  - Filer: `src/app/kontrollrum/saker/[id]/*`, `src/lib/saker/*`, `tests/e2e/saker.spec.ts`
 
-- [x] **T15. GitHub Actions**
-  - Krav: arbetsflöde som på varje push och pull request kör `pnpm install`, startar lokal Supabase (utan tjänster vi inte använder), skapar `.env.local` från `supabase status -o env`, installerar Chromium och kör `pnpm check`, `pnpm build` och `pnpm test:e2e`. I CI körs klicktesten mot den byggda sajten (`pnpm start`), lokalt som förut mot `pnpm dev`. Inga hemligheter behövs på GitHub.
-  - Kontroll: pull request visar gröna kontroller.
-  - Filer: `.github/workflows/ci.yml`, `playwright.config.ts`
-
-- [x] **T16. Koppla den skarpa databasen** *(fråga först, `/model opus`)*
-  - Krav: Anton kör `pnpm exec supabase login` själv och ger projektets referens. `supabase link`, sedan `supabase db push --remote --dry-run` som Anton får se. Riktig `supabase db push --remote` först efter Antons klartecken. Obs: utan `--remote` körs `db push` mot den lokala databasen i Supabase CLI 3. Aldrig `--include-seed` och aldrig lokal konfiguration (`config.jsonc`) till molnet. Anton stänger av vanlig registrering i den skarpa panelen (du beskriver var). Kontrolleras i T18 när den publika nyckeln finns (`/auth/v1/settings` ska visa `disable_signup: true`).
-  - Kontroll: tabellen `admins` och `is_admin()` finns i den skarpa databasen.
-  - Filer: inga nya i repot
-
-- [x] **T17. Anton som admin i produktion** *(fråga först, `/model opus`)*
-  - Krav: skript `scripts/lagg-till-admin.ts` som tar e-post som argument, skapar användaren med bekräftad e-post om den inte finns och lägger den i `admins`. Körs av Anton en gång, *före* första inloggningen (inloggningen kan inte skapa konton). Körs med Node direkt (`node --env-file=.env.produktion.local scripts/lagg-till-admin.ts <e-post>`), inget nytt npm-paket. Servicenyckeln ligger bara i `.env.produktion.local` (stoppas av `.gitignore`) och raderas efteråt. Den får inget `NEXT_PUBLIC_`-namn, läggs inte i Vercel och importeras aldrig från `src/`. Ingen e-post sparas i repot.
-  - Kontroll: test mot lokal databas (användare skapas, hamnar i `admins`, en andra körning ger inget fel). Skarpt: Anton finns i `admins`. Byt sedan tillbaka till `/model opusplan`.
-  - Filer: `scripts/lagg-till-admin.ts`, `tests/unit/lagg-till-admin.test.ts`
-
-- [x] **T18. Vercel** *(Anton gör kontot)*
-  - Krav: Anton skapar Vercel-konto och kopplar repot. Miljövariablerna `NEXT_PUBLIC_SUPABASE_URL` och `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` läggs in för Production och Preview före första bygget. I Supabase-panelen: Site URL sätts till den skarpa Vercel-adressen och e-postmallen från `supabase/templates/inloggningslank.html` klistras in för inloggningslänk (Anton gör det, du beskriver var). Inloggning görs bara skarpt och lokalt, inte på förhandsadresser (de delar den skarpa databasen). Supabase kräver egen SMTP för att mallen ska gå att ändra, så e-posten skickas via Resend (avsändare `onboarding@resend.dev` tills en egen domän finns, vilket bara når adressen Resend-kontot är registrerat med). Nyckeln ligger bara i Supabase-panelen.
-  - Kontroll: en pull request får en förhandsadress som visar "Allt", `main` får skarp adress.
-  - Filer: eventuellt `vercel.json` (bara om det behövs)
-
-- [x] **T19. Prova skarpt**
-  - Krav: Anton loggar in på den skarpa adressen. Uppdatera `SPEC.md` (grund: klar) och skriv en kort sammanfattning av vad som byggts. Notera inför sakregister att förhandsversioner och skarp sajt delar databas, så migreringar i en pull request behöver en lösning.
-  - Kontroll: Anton når `/kontrollrum` skarpt, en annan e-post gör det inte.
+- [ ] **T34. Ut skarpt** *(fråga först)*
+  - Krav: migreringarna mot staging, Anton provar förhandsadressen. Sedan `db push --remote --dry-run` mot skarpt, Antons klartecken, push, merge. Anton gör testet i specens "Klart när" skarpt. Uppdatera `SPEC.md` (sakregister: klar) och `README.md`.
+  - Kontroll: Anton ser brödsmulorna Tider › Måndag › Första måndagen på året skarpt.
   - Filer: `SPEC.md`, `README.md`
 
-**→ Kontrollpunkt 4: grund klar.** Stanna. Nästa steg är specen för sakregister.
+**→ Kontrollpunkt 8: sakregister klart.** Stanna. Nästa steg är specarna för omdomen och sok.
