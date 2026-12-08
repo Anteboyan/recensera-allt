@@ -33,7 +33,7 @@ Ta en uppgift i taget, uppifrån. Bocka av först när kontrollen är grön. Sta
 
 ## Etapp 6: saker
 
-- [ ] **T24. `slugify()`**
+- [x] **T24. `slugify()`**
   - Krav: `slugify(namn)` enligt specen: små bokstäver, å och ä blir a, ö blir o, allt annat än a–z och 0–9 blir bindestreck, inga bindestreck i kanterna. Test först.
   - Kontroll: `pnpm test` grönt med fall som "Första måndagen på året", "Ljud i köket", "  Åre  " och "Göteborg/Mölndal".
   - Filer: `src/lib/slug.ts`, `tests/unit/slug.test.ts`
