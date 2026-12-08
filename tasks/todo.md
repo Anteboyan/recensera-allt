@@ -4,7 +4,7 @@ Ta en uppgift i taget, uppifrån. Bocka av först när kontrollen är grön. Sta
 
 ## Etapp 5: testmiljö
 
-- [ ] **T22a. Inloggningslänken följer adressen** *(görs först, mallen behövs i T20)*
+- [x] **T22a. Inloggningslänken följer adressen** *(görs först, mallen behövs i T20)*
   - Krav: `sendLoginLink` skickar `emailRedirectTo` till `<adress>/kontrollrum/auth/bekrafta`. Adressen väljs av en ren funktion: förhandsadress (`VERCEL_ENV=preview`) ger `https://` + `VERCEL_BRANCH_URL`, skarpt ger `https://` + `VERCEL_PROJECT_PRODUCTION_URL`, annars adressen i anropet. Mallen använder `{{ .RedirectTo }}`. Lokala `additional_redirect_urls` släpper igenom `localhost:3000`. Den skarpa panelen rörs inte.
   - Kontroll: enhetstest för adressfunktionen, klicktesterna för inloggning gröna lokalt.
   - Filer: `src/lib/inloggning-adress.ts`, `src/app/kontrollrum/logga-in/actions.ts`, `supabase/templates/inloggningslank.html`, `supabase/config.jsonc`, `tests/unit/inloggning-adress.test.ts`
