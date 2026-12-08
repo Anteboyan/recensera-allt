@@ -31,3 +31,12 @@ Första gången du kör `pnpm test:e2e` behöver Playwright en webbläsare: `pnp
 Klicktesten för inloggning kräver att lokal Supabase är igång (`pnpm db:start`). Inloggningsbreven hamnar i den lokala e-postlådan på http://127.0.0.1:54324. Ändringar i `supabase/config.jsonc` kräver `pnpm db:stop` och sedan `pnpm db:start`.
 
 Lokala nycklar: kopiera `.env.example` till `.env.local` och fyll i värdena från `pnpm exec supabase status`. Lokala panelen (Studio) finns på http://127.0.0.1:54323.
+
+## Skarpt
+
+- Sajten ligger på https://recensera-allt.vercel.app och byggs om av Vercel när något slås ihop med `main`.
+- Varje pull request får en förhandsadress från Vercel. Förhandsadresserna delar den skarpa databasen, så där loggar man inte in.
+- Varje push och pull request körs genom kontrollerna i GitHub Actions (`.github/workflows/ci.yml`), med lokal Supabase och utan hemligheter.
+- Den skarpa databasen ligger i Supabase. Migreringar körs med `pnpm exec supabase db push --remote` efter en `--dry-run`. Utan `--remote` körs kommandot mot den lokala databasen.
+- Vanlig registrering är avstängd. En ny admin läggs till med `node --env-file=.env.produktion.local scripts/lagg-till-admin.ts <e-post>`. Filen innehåller `SUPABASE_URL` och `SUPABASE_SECRET_KEY` och raderas efteråt. Servicenyckeln får aldrig in i repot, i `src/` eller i Vercel.
+- Inloggningsbreven skickas via Resend (SMTP inställt i Supabase-panelen). Tills en egen domän finns är avsändaren `onboarding@resend.dev`, och breven når bara adressen som Resend-kontot är registrerat med.
