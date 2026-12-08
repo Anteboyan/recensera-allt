@@ -24,7 +24,7 @@ Ta en uppgift i taget, uppifrån. Bocka av först när kontrollen är grön. Sta
   - Kontroll: Anton loggar in på en förhandsadress och når `/kontrollrum`. Den skarpa adressen fungerar som förut.
   - Filer: inga i repot
 
-- [ ] **T23. Skriv ner rutinen**
+- [x] **T23. Skriv ner rutinen**
   - Krav: rutinen för migreringar (lokalt och CI, staging med dry-run, skarpt före merge, bara tilläggande migreringar) i `README.md` under "Skarpt" och kort i `CLAUDE.md`. Ta bort meningen om att förhandsadresser delar den skarpa databasen.
   - Kontroll: Anton läser och känner igen stegen.
   - Filer: `README.md`, `CLAUDE.md`

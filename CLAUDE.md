@@ -44,6 +44,13 @@ Anton är kreatör, inte utvecklare. Förklara på vanlig svenska, kort, och sä
 - Ge behörigheter uttryckligen i samma migrering (`grant ... to anon, authenticated`). Supabase-projektet öppnar inte nya tabeller för API:t automatiskt, så utan grant syns inget.
 - Uppdatera `.env.example` när en ny nyckel behövs.
 - Arbeta på en gren per etapp (`etapp-1-skelett` och så vidare) och öppna en pull request vid kontrollpunkten.
+- Säg alltid vilken tjänst och vilket projekt Anton ska klicka i (till exempel "i Supabase, projektet recensera-allt-staging"), aldrig bara "panelen".
+
+**Migreringar mot molnet** (hela rutinen står i `README.md` under "Staging och migreringar")
+- Supabase CLI är normalt länkat mot staging. Kontrollera `supabase/.temp/project-ref` före varje push.
+- Ordning: lokalt och CI gröna, sedan staging, sedan skarpt före merge. Varje steg med `db push --remote --dry-run` först och Antons klartecken före riktig push.
+- Bara tilläggande migreringar: inget tas bort eller döps om i samma steg.
+- Förhandsadresserna i Vercel pratar med staging, aldrig med den skarpa databasen.
 
 **Fråga först**
 - Nya npm-paket.
