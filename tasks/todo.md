@@ -38,7 +38,7 @@ Ta en uppgift i taget, uppifrån. Bocka av först när kontrollen är grön. Sta
   - Kontroll: `pnpm test` grönt med fall som "Första måndagen på året", "Ljud i köket", "  Åre  " och "Göteborg/Mölndal".
   - Filer: `src/lib/slug.ts`, `tests/unit/slug.test.ts`
 
-- [ ] **T25. Tabellen `saker`**
+- [x] **T25. Tabellen `saker`**
   - Krav: migrering med enum `sak_status`, tabellen enligt specen, unikt index på `lower(trim(namn))` och på `slug`, RLS och grants i samma fil (`select` till `anon` och `authenticated`, `insert` och `update` till `authenticated`, ingen `delete`). Regler: besökare ser bara `synlig`, admin ser allt och får skriva. Kontrollera om svensk ICU-sortering finns i Supabase. `pnpm db:types` efteråt. pgTAP först.
   - Kontroll: `pnpm db:test` grönt med test för läsning per roll, skrivning per roll, att ingen kan radera och att namn krockar oavsett skiftläge.
   - Filer: `supabase/migrations/<tid>_saker.sql`, `supabase/tests/saker.test.sql`, `src/lib/supabase/types.ts`
