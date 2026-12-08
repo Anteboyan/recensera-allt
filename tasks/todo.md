@@ -102,8 +102,8 @@ Ta en uppgift i taget, uppifrån. Bocka av först när kontrollen är grön. Sta
   - Kontroll: test mot lokal databas (användare skapas, hamnar i `admins`, en andra körning ger inget fel). Skarpt: Anton finns i `admins`. Byt sedan tillbaka till `/model opusplan`.
   - Filer: `scripts/lagg-till-admin.ts`, `tests/unit/lagg-till-admin.test.ts`
 
-- [ ] **T18. Vercel** *(Anton gör kontot)*
-  - Krav: Anton skapar Vercel-konto och kopplar repot. Miljövariablerna `NEXT_PUBLIC_SUPABASE_URL` och `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` läggs in för Production och Preview före första bygget. I Supabase-panelen: Site URL sätts till den skarpa Vercel-adressen och e-postmallen från `supabase/templates/inloggningslank.html` klistras in för inloggningslänk (Anton gör det, du beskriver var). Inloggning görs bara skarpt och lokalt, inte på förhandsadresser (de delar den skarpa databasen). Anton använder samma e-post som på sitt Supabase-konto, eftersom Supabase inbyggda e-post bara skickar till teamets adresser (kontrollera).
+- [x] **T18. Vercel** *(Anton gör kontot)*
+  - Krav: Anton skapar Vercel-konto och kopplar repot. Miljövariablerna `NEXT_PUBLIC_SUPABASE_URL` och `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` läggs in för Production och Preview före första bygget. I Supabase-panelen: Site URL sätts till den skarpa Vercel-adressen och e-postmallen från `supabase/templates/inloggningslank.html` klistras in för inloggningslänk (Anton gör det, du beskriver var). Inloggning görs bara skarpt och lokalt, inte på förhandsadresser (de delar den skarpa databasen). Supabase kräver egen SMTP för att mallen ska gå att ändra, så e-posten skickas via Resend (avsändare `onboarding@resend.dev` tills en egen domän finns, vilket bara når adressen Resend-kontot är registrerat med). Nyckeln ligger bara i Supabase-panelen.
   - Kontroll: en pull request får en förhandsadress som visar "Allt", `main` får skarp adress.
   - Filer: eventuellt `vercel.json` (bara om det behövs)
 
