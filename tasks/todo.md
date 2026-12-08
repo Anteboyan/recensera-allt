@@ -97,7 +97,7 @@ Ta en uppgift i taget, uppifrån. Bocka av först när kontrollen är grön. Sta
   - Kontroll: tabellen `admins` och `is_admin()` finns i den skarpa databasen.
   - Filer: inga nya i repot
 
-- [ ] **T17. Anton som admin i produktion** *(fråga först, `/model opus`)*
+- [x] **T17. Anton som admin i produktion** *(fråga först, `/model opus`)*
   - Krav: skript `scripts/lagg-till-admin.ts` som tar e-post som argument, skapar användaren med bekräftad e-post om den inte finns och lägger den i `admins`. Körs av Anton en gång, *före* första inloggningen (inloggningen kan inte skapa konton). Körs med Node direkt (`node --env-file=.env.produktion.local scripts/lagg-till-admin.ts <e-post>`), inget nytt npm-paket. Servicenyckeln ligger bara i `.env.produktion.local` (stoppas av `.gitignore`) och raderas efteråt. Den får inget `NEXT_PUBLIC_`-namn, läggs inte i Vercel och importeras aldrig från `src/`. Ingen e-post sparas i repot.
   - Kontroll: test mot lokal databas (användare skapas, hamnar i `admins`, en andra körning ger inget fel). Skarpt: Anton finns i `admins`. Byt sedan tillbaka till `/model opusplan`.
   - Filer: `scripts/lagg-till-admin.ts`, `tests/unit/lagg-till-admin.test.ts`
