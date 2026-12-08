@@ -8,8 +8,8 @@ Bara Anton använder sajten. Han lägger in saker, skriver omdömen och sköter 
 
 | Del | Ansvar | Bygger på | Spec | Status |
 |---|---|---|---|---|
-| grund | Repo, Next.js, Supabase, admin-inloggning, publicering | – | `specs/grund.md` | Godkänd, byggs nu |
-| sakregister | Saker, trädet, alias, taggar | grund | – | Väntar |
+| grund | Repo, Next.js, Supabase, admin-inloggning, publicering | – | `specs/grund.md` | Klar |
+| sakregister | Saker, trädet, alias, taggar | grund | – | Nästa, spec skrivs |
 | omdomen | Omdömen, snitt, viktat betyg, saksiffror | sakregister | – | Väntar |
 | sok | Fulltext på svenska, stavning, betydelsesök | sakregister | – | Väntar |
 | bladdra | Saksidor, kategorisidor, topplistor, enkel startsida | omdomen, sok | – | Väntar |
@@ -17,6 +17,8 @@ Bara Anton använder sajten. Han lägger in saker, skriver omdömen och sköter 
 | ai-ordning | Claude föreslår kategorier, hittar dubbletter, modererar | sakregister, kontrollrum | – | Väntar |
 
 **Byggordning:** grund → sakregister → omdomen och sok → bladdra → kontrollrum → ai-ordning.
+
+**Att lösa i specen för sakregister:** förhandsversionerna på Vercel och den skarpa sajten delar samma databas. En pull request med nya migreringar kan därför inte provas på sin förhandsadress utan att röra den skarpa databasen. Specen behöver bestämma hur migreringar ska provas och köras skarpt.
 
 ## Steg 2 och 3
 

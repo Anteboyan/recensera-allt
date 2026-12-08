@@ -107,7 +107,7 @@ Ta en uppgift i taget, uppifrån. Bocka av först när kontrollen är grön. Sta
   - Kontroll: en pull request får en förhandsadress som visar "Allt", `main` får skarp adress.
   - Filer: eventuellt `vercel.json` (bara om det behövs)
 
-- [ ] **T19. Prova skarpt**
+- [x] **T19. Prova skarpt**
   - Krav: Anton loggar in på den skarpa adressen. Uppdatera `SPEC.md` (grund: klar) och skriv en kort sammanfattning av vad som byggts. Notera inför sakregister att förhandsversioner och skarp sajt delar databas, så migreringar i en pull request behöver en lösning.
   - Kontroll: Anton når `/kontrollrum` skarpt, en annan e-post gör det inte.
   - Filer: `SPEC.md`, `README.md`
