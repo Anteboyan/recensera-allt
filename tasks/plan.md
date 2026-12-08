@@ -6,7 +6,7 @@ Bygger `specs/sakregister.md` i fyra etapper. Numreringen fortsätter från grun
 
 Ett staging-projekt i Supabase som förhandsadresserna på Vercel pekar på, så att migreringar kan provas innan de körs skarpt.
 
-- Uppgifter: T20–T23
+- Uppgifter: T22a (görs först), T20–T23
 - Gren: `etapp-5-testmiljo`
 - Kräver Antons händer: skapa projektet, inställningar i Supabase-panelen och Vercel, klartecken före varje `db push`.
 
@@ -50,6 +50,6 @@ Föräldrar och barn med databasregler för cykler och primär förälder, bröd
 | Svensk sortering i databasen (ICU) finns kanske inte i Supabase | Kontrolleras i T25. Annars sorteras i koden med `Intl.Collator("sv")`. |
 | Staging och skarpt glider isär | Samma migreringar i samma ordning, alltid `--dry-run` först. Staging får återställas om det behövs. |
 | Gratisprojekt i Supabase pausas efter en tids inaktivitet | Anton väcker staging i panelen vid behov. Gränserna kontrolleras i T20. |
-| Supabase stöder kanske inte jokertecken för Vercels förhandsadresser i tillåtna omdirigeringar | Kontrolleras i T22 mot aktuell dokumentation. Annars läggs grenadressen in för hand. |
+| Inloggningslänken gick alltid till Site URL, så förhandsadresser kunde inte logga in | T22a: koden skickar med adressen och mallen använder `{{ .RedirectTo }}`. Jokertecken stöds (kontrollerat 8 december 2026). |
 | Ändringar av alias, taggar och relationer loggas inte förrän `logg` finns | Godtagbart med Anton ensam. Saker raderas aldrig, bara döljs. |
 | Formulärvalidering frestar till nytt paket | Ingen ny dependency utan fråga. Enkel egen validering räcker. |
