@@ -38,7 +38,7 @@ Automatiska kontroller på GitHub, den skarpa databasen och publicering på Verc
 - Gren: `etapp-4-publicering`
 - Kräver Antons händer: Vercel-konto, nycklar från Supabase, godkännande innan något körs mot produktion.
 
-**Kontrollpunkt 4 (grund klar):** Anton öppnar sajtens adress på Vercel, ser "Allt" och kan logga in på `/kontrollrum` med sin e-post. En pull request visar gröna kontroller och får en förhandsadress.
+**Kontrollpunkt 4 (grund klar):** Anton öppnar sajtens skarpa adress på Vercel, ser "Allt" och kan logga in på `/kontrollrum` med sin e-post. En pull request visar gröna kontroller och får en förhandsadress som visar "Allt". Inloggning görs bara skarpt och lokalt, eftersom förhandsadresserna delar den skarpa databasen.
 
 ## Risker
 
@@ -46,4 +46,6 @@ Automatiska kontroller på GitHub, den skarpa databasen och publicering på Verc
 |---|---|
 | Versioner av Next.js och Supabase har ändrats sedan specen skrevs | Läs aktuell dokumentation innan T1, T6 och T13. Använd det som gäller nu, inte minnet. |
 | Supabase inbyggda e-post har låg gräns | Räcker för Anton ensam. Ny avsändare beslutas inför steg 2. |
-| Inloggning fungerar lokalt men inte skarpt | Omdirigeringsadresser i Supabase måste matcha Vercel-adressen. Egen uppgift (T18). |
+| Inloggning fungerar lokalt men inte skarpt | Site URL och e-postmallen i Supabase måste matcha den skarpa Vercel-adressen. Egen uppgift (T18). |
+| Inloggningen kan inte skapa Antons konto (registrering avstängd) | Skriptet i T17 skapar användaren och gör den till admin före första inloggningen. |
+| Förhandsversioner använder den skarpa databasen | Ingen inloggning på förhandsadresser. Separat testdatabas beslutas inför sakregister. |

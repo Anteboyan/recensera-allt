@@ -28,4 +28,6 @@ pnpm db:types    # generera TypeScript-typer från databasen
 
 Första gången du kör `pnpm test:e2e` behöver Playwright en webbläsare: `pnpm exec playwright install chromium`.
 
+Klicktesten för inloggning kräver att lokal Supabase är igång (`pnpm db:start`). Inloggningsbreven hamnar i den lokala e-postlådan på http://127.0.0.1:54324. Ändringar i `supabase/config.jsonc` kräver `pnpm db:stop` och sedan `pnpm db:start`.
+
 Lokala nycklar: kopiera `.env.example` till `.env.local` och fyll i värdena från `pnpm exec supabase status`. Lokala panelen (Studio) finns på http://127.0.0.1:54323.

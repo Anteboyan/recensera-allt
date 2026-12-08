@@ -62,22 +62,23 @@ Ta en uppgift i taget, uppifrån. Bocka av först när kontrollen är grön. Sta
 
 ## Etapp 3: inloggning
 
-- [ ] **T11. Inloggningssida**
-  - Krav: `/kontrollrum/logga-in` med ett e-postfält och knappen "Skicka inloggningslänk". Bekräftelse: "Kolla din e-post". Vanlig registrering avstängd i Supabase-konfigurationen (`supabase/config.toml` lokalt).
+- [x] **T11. Inloggningssida**
+  - Krav: `/kontrollrum/logga-in` med ett e-postfält och knappen "Skicka inloggningslänk". Bekräftelse: "Kolla din e-post", samma svar även för okänd e-post. Vanlig registrering avstängd i Supabase-konfigurationen (`supabase/config.jsonc` lokalt, CLI 3 använder jsonc). Lokal `site_url` är `http://localhost:3000`. Egen e-postmall som pekar på `/kontrollrum/auth/bekrafta` med token hash. Playwright kör med `workers: 1` (testen delar e-postlåda).
   - Kontroll: klicktest att sidan visas och att formuläret går att skicka.
-  - Filer: `src/app/kontrollrum/logga-in/page.tsx`, `supabase/config.toml`, `tests/e2e/logga-in.spec.ts`
+  - Filer: `src/app/kontrollrum/logga-in/*`, `supabase/config.jsonc`, `supabase/templates/inloggningslank.html`, `playwright.config.ts`, `tests/e2e/logga-in.spec.ts`
 
-- [ ] **T12. Ta emot inloggningslänken**
+- [x] **T12. Ta emot inloggningslänken**
   - Krav: route som tar emot länken från e-posten, skapar sessionen och skickar vidare till `/kontrollrum`. Felsida på svenska om länken är ogiltig eller gammal.
   - Kontroll: klicktest med lokal e-postlåda (Supabase CLI startar en): begär länk för testanvändaren, öppna länken, hamna på `/kontrollrum`.
-  - Filer: `src/app/kontrollrum/auth/*`, `tests/e2e/logga-in.spec.ts`
+  - Filer: `src/app/kontrollrum/auth/bekrafta/route.ts`, `src/app/kontrollrum/auth/fel/page.tsx`, `src/app/kontrollrum/page.tsx` (platshållare), `tests/e2e/hjalp/mailpit.ts`, `tests/e2e/logga-in.spec.ts`
 
-- [ ] **T13. Skydda kontrollrummet**
+- [x] **T13. Skydda kontrollrummet**
   - Krav: `/kontrollrum` och allt under (utom `logga-in` och `auth`) kräver inloggad admin. Ej inloggad skickas till `logga-in`. Inloggad icke-admin får "Du har inte tillgång hit" och loggas ut. Använd Next.js aktuella mekanism för att fånga förfrågningar (kolla dokumentationen). Kontrollrummet visar "Hej Anton" och en knapp "Logga ut".
-  - Kontroll: klicktester för alla tre fallen.
-  - Filer: `src/app/kontrollrum/page.tsx`, middleware/motsvarande, `tests/e2e/kontrollrum.spec.ts`
+  - Krav, forts.: proxyn (`src/proxy.ts`) förnyar sessionen med `getClaims()` och gör bara en snabb kontroll utan databasfråga. Den riktiga kontrollen görs i `requireAdmin()` som varje skyddad sida anropar. Seed får en påhittad icke-admin, `gast@lokal.test`.
+  - Kontroll: klicktester för alla tre fallen. `pnpm build` grönt.
+  - Filer: `src/proxy.ts`, `src/lib/supabase/proxy.ts`, `src/lib/auth.ts`, `src/app/kontrollrum/page.tsx`, `src/app/kontrollrum/auth/ingen-tillgang/route.ts`, `supabase/seed.sql`, `tests/e2e/kontrollrum.spec.ts`
 
-- [ ] **T14. Logga ut**
+- [x] **T14. Logga ut**
   - Krav: "Logga ut" avslutar sessionen och skickar till startsidan.
   - Kontroll: klicktest.
   - Filer: `src/app/kontrollrum/*`, `tests/e2e/kontrollrum.spec.ts`
@@ -86,28 +87,28 @@ Ta en uppgift i taget, uppifrån. Bocka av först när kontrollen är grön. Sta
 
 ## Etapp 4: ut på nätet
 
-- [ ] **T15. GitHub Actions**
-  - Krav: arbetsflöde som på varje push och pull request kör `pnpm install`, `pnpm check` (med lokal Supabase i CI) och Playwright.
+- [x] **T15. GitHub Actions**
+  - Krav: arbetsflöde som på varje push och pull request kör `pnpm install`, startar lokal Supabase (utan tjänster vi inte använder), skapar `.env.local` från `supabase status -o env`, installerar Chromium och kör `pnpm check`, `pnpm build` och `pnpm test:e2e`. I CI körs klicktesten mot den byggda sajten (`pnpm start`), lokalt som förut mot `pnpm dev`. Inga hemligheter behövs på GitHub.
   - Kontroll: pull request visar gröna kontroller.
-  - Filer: `.github/workflows/ci.yml`
+  - Filer: `.github/workflows/ci.yml`, `playwright.config.ts`
 
-- [ ] **T16. Koppla den skarpa databasen** *(fråga först)*
-  - Krav: Anton ger projektets referens. `supabase link`, sedan `supabase db push` först efter Antons klartecken. Stäng av vanlig registrering i den skarpa panelen (Anton gör det, du beskriver var).
+- [x] **T16. Koppla den skarpa databasen** *(fråga först, `/model opus`)*
+  - Krav: Anton kör `pnpm exec supabase login` själv och ger projektets referens. `supabase link`, sedan `supabase db push --remote --dry-run` som Anton får se. Riktig `supabase db push --remote` först efter Antons klartecken. Obs: utan `--remote` körs `db push` mot den lokala databasen i Supabase CLI 3. Aldrig `--include-seed` och aldrig lokal konfiguration (`config.jsonc`) till molnet. Anton stänger av vanlig registrering i den skarpa panelen (du beskriver var). Kontrolleras i T18 när den publika nyckeln finns (`/auth/v1/settings` ska visa `disable_signup: true`).
   - Kontroll: tabellen `admins` och `is_admin()` finns i den skarpa databasen.
   - Filer: inga nya i repot
 
-- [ ] **T17. Anton som admin i produktion** *(fråga först)*
-  - Krav: skript `scripts/lagg-till-admin.ts` som tar e-post som argument och lägger användaren i `admins` med servicenyckeln. Körs en gång av Anton efter att han loggat in första gången. Ingen e-post sparas i repot.
-  - Kontroll: Anton finns i `admins` i produktion.
-  - Filer: `scripts/lagg-till-admin.ts`
+- [x] **T17. Anton som admin i produktion** *(fråga först, `/model opus`)*
+  - Krav: skript `scripts/lagg-till-admin.ts` som tar e-post som argument, skapar användaren med bekräftad e-post om den inte finns och lägger den i `admins`. Körs av Anton en gång, *före* första inloggningen (inloggningen kan inte skapa konton). Körs med Node direkt (`node --env-file=.env.produktion.local scripts/lagg-till-admin.ts <e-post>`), inget nytt npm-paket. Servicenyckeln ligger bara i `.env.produktion.local` (stoppas av `.gitignore`) och raderas efteråt. Den får inget `NEXT_PUBLIC_`-namn, läggs inte i Vercel och importeras aldrig från `src/`. Ingen e-post sparas i repot.
+  - Kontroll: test mot lokal databas (användare skapas, hamnar i `admins`, en andra körning ger inget fel). Skarpt: Anton finns i `admins`. Byt sedan tillbaka till `/model opusplan`.
+  - Filer: `scripts/lagg-till-admin.ts`, `tests/unit/lagg-till-admin.test.ts`
 
-- [ ] **T18. Vercel** *(Anton gör kontot)*
-  - Krav: Anton skapar Vercel-konto och kopplar repot. Du listar exakt vilka miljövariabler som ska in och var. Lägg in Vercel-adresserna (skarp och förhandsadresser) som tillåtna omdirigeringar i Supabase Auth (Anton gör det, du beskriver var).
-  - Kontroll: en pull request får en förhandsadress, `main` får skarp adress.
+- [x] **T18. Vercel** *(Anton gör kontot)*
+  - Krav: Anton skapar Vercel-konto och kopplar repot. Miljövariablerna `NEXT_PUBLIC_SUPABASE_URL` och `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` läggs in för Production och Preview före första bygget. I Supabase-panelen: Site URL sätts till den skarpa Vercel-adressen och e-postmallen från `supabase/templates/inloggningslank.html` klistras in för inloggningslänk (Anton gör det, du beskriver var). Inloggning görs bara skarpt och lokalt, inte på förhandsadresser (de delar den skarpa databasen). Supabase kräver egen SMTP för att mallen ska gå att ändra, så e-posten skickas via Resend (avsändare `onboarding@resend.dev` tills en egen domän finns, vilket bara når adressen Resend-kontot är registrerat med). Nyckeln ligger bara i Supabase-panelen.
+  - Kontroll: en pull request får en förhandsadress som visar "Allt", `main` får skarp adress.
   - Filer: eventuellt `vercel.json` (bara om det behövs)
 
 - [ ] **T19. Prova skarpt**
-  - Krav: Anton loggar in på den skarpa adressen. Uppdatera `SPEC.md` (grund: klar) och skriv en kort sammanfattning av vad som byggts.
+  - Krav: Anton loggar in på den skarpa adressen. Uppdatera `SPEC.md` (grund: klar) och skriv en kort sammanfattning av vad som byggts. Notera inför sakregister att förhandsversioner och skarp sajt delar databas, så migreringar i en pull request behöver en lösning.
   - Kontroll: Anton når `/kontrollrum` skarpt, en annan e-post gör det inte.
   - Filer: `SPEC.md`, `README.md`
 
