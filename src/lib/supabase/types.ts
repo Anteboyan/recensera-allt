@@ -169,6 +169,26 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"saksiffror": {
+                  Row: {
+                    "antal": number,"sak_id": string,"skapad": string,"snitt": number,"spridning": number | null,"uppdaterad": string,"viktat": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "antal": number,"sak_id": string,"skapad"?: string,"snitt": number,"spridning"?: number | null,"uppdaterad"?: string,"viktat": number
+                  }
+                  Update: {
+                    "antal"?: number,"sak_id"?: string,"skapad"?: string,"snitt"?: number,"spridning"?: number | null,"uppdaterad"?: string,"viktat"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "saksiffror_sak_id_fkey"
+      columns: ["sak_id"]
+isOneToOne: true
+      referencedRelation: "saker"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"taggar": {
                   Row: {
                     "id": string,"namn": string,"skapad": string,"slug": string
@@ -202,6 +222,9 @@ isOneToOne: false
                            },
 "koppla_foralder":
 { Args: { "barn": string,"foralder": string,"primar"?: boolean,"typ": Database["public"]['Enums']["sak_relation_typ"] }; Returns: string
+                           },
+"rakna_om_saksiffror":
+{ Args: Record<PropertyKey, never>; Returns: undefined
                            }
           }
           Enums: {

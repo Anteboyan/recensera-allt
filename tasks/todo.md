@@ -33,7 +33,7 @@ Ta en uppgift i taget, uppifrån. Bocka av först när kontrollen är grön. Sta
   - Kontroll: `pnpm db:test` grönt med två påhittade användare: giltigt svar går igenom, svar på annan sak stoppas, svar på sig själv stoppas.
   - Filer: `supabase/migrations/<tid>_svar.sql`, `supabase/tests/recensioner.test.sql`, `src/lib/supabase/types.ts`
 
-- [ ] **T40. Tabellen `saksiffror` och omräkningen** *(föreslå `/model opus`)*
+- [x] **T40. Tabellen `saksiffror` och omräkningen** *(föreslå `/model opus`)*
   - Krav: migrering med tabellen, RLS (läsa när saken är synlig, admin allt) och bara `select`-grant. Funktionen `rakna_om_saksiffror()` med `security definer` och tom `search_path` räknar antal, snitt, viktat (C = 10, *m* = sajtens snitt) och spridning för synliga omdömen, och tar bort rader utan omdömen. Trigger per sats efter insert, update och delete på `recensioner`. Ingen `execute` till `anon` eller `authenticated`. Migreringen räknar också siffrorna för de omdömen som redan finns. pgTAP först.
   - Kontroll: `pnpm db:test` grönt med test för insert, update, dölj, sista omdömet dolt, sex femmor med m = 3 ger 3,75, ingen kan skriva direkt och att besökare inte ser siffror för en dold sak.
   - Filer: `supabase/migrations/<tid>_saksiffror.sql`, `supabase/tests/saksiffror.test.sql`, `src/lib/supabase/types.ts`
