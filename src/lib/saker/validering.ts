@@ -50,9 +50,9 @@ export function validateAlias(value: unknown): NamnValidering {
   return { ok: true, namn };
 }
 
-// Tagg: som en sak behöver den gå att göra en adress av.
+// Tagg: sparas med små bokstäver och behöver, som en sak, gå att göra en adress av.
 export function validateTagg(value: unknown): NamnValidering {
-  const namn = text(value).normalize("NFC").trim();
+  const namn = text(value).normalize("NFC").trim().toLocaleLowerCase("sv");
   if (!namn) return { ok: false, fel: "Skriv en tagg." };
   if (!slugify(namn)) {
     return { ok: false, fel: "Taggen måste innehålla minst en bokstav (a–ö) eller siffra." };
