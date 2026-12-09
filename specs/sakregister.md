@@ -9,6 +9,9 @@ Del 2 av 7 i steg 1. Godkänd av Anton 8 december 2026. Kartan finns i `SPEC.md`
 - **Huvudfacken:** de elva läggs in som toppkategorier via en migrering, med namnen ur kravspecen. De går att döpa om senare.
 - **Logg:** tabellen `logg` väntar till `kontrollrum`. Saker raderas aldrig, de döljs.
 - **Inloggning på förhandsadresser (beslutat 9 december 2026):** koden skickar med vilken adress inloggningslänken ska gå till, och mallen använder `{{ .RedirectTo }}` i stället för `{{ .SiteURL }}`. På en förhandsadress blir det grenens fasta adress (`VERCEL_BRANCH_URL`), skarpt den skarpa adressen och lokalt den adress man står på. Stagings lista över tillåtna omdirigeringar får jokertecknet `https://*-<team-slug>.vercel.app/**`. Den skarpa panelen behåller den gamla mallen tills den byts med ett eget klartecken.
+- **Slugkrock (beslutat 9 december 2026):** ger två namn samma slug ("Ål" och "Al" blir `al`) provar koden `al-2`, `al-3` och så vidare.
+- **Fast slug (beslutat 9 december 2026):** sluggen sätts när saken skapas och ändras inte när namnet byts. Om adresser ska kunna ändras, med omdirigering, avgörs i `bladdra`.
+- **Check-regler för saker (beslutat 9 december 2026):** databasen stoppar ett namn som är tomt efter trim och en slug som inte matchar `^[a-z0-9]+(-[a-z0-9]+)*$`.
 
 ## Antaganden att bekräfta
 
@@ -70,7 +73,7 @@ Varje tabell har också `id uuid` (primärnyckel, `gen_random_uuid()`) och `skap
 
 | Tabell | Kolumner | Regler i databasen |
 |---|---|---|
-| `saker` | `namn`, `slug`, `beskrivning` (frivillig), `toppkategori boolean default false`, `status` (`synlig`, `granskas`, `dold`, standard `synlig`), `skapad_av` → `auth.users` (`on delete set null`) | Unikt namn (skiftlägesokänsligt, utan kantmellanslag), unik slug, namnet får inte krocka med ett alias |
+| `saker` | `namn`, `slug`, `beskrivning` (frivillig), `toppkategori boolean default false`, `status` (`synlig`, `granskas`, `dold`, standard `synlig`), `skapad_av` → `auth.users` (`on delete set null`) | Unikt namn (skiftlägesokänsligt, utan kantmellanslag), unik slug, namnet inte tomt, slug bara a–z, 0–9 och bindestreck, namnet får inte krocka med ett alias |
 | `sak_relationer` | `foralder_id` → `saker`, `barn_id` → `saker`, `typ` (`variant`, `underart`), `primar boolean`, `status` (`godkand`, `foreslagen`, standard `godkand`) | Unikt par, ingen sak är sin egen förälder, inga cykler, exakt en primär förälder för varje sak som har föräldrar, en toppkategori har ingen förälder |
 | `alias` | `sak_id` → `saker` (`on delete cascade`), `namn` | Unikt bland alias, får inte krocka med ett saknamn |
 | `taggar` | `namn`, `slug` | Unikt namn (skiftlägesokänsligt) och unik slug |

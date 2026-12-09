@@ -37,6 +37,20 @@ export type Database = {
                   Relationships: [
                     
                   ]
+                },"saker": {
+                  Row: {
+                    "beskrivning": string | null,"id": string,"namn": string,"skapad": string,"skapad_av": string | null,"slug": string,"status": Database["public"]['Enums']["sak_status"],"toppkategori": boolean
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "beskrivning"?: string | null,"id"?: string,"namn": string,"skapad"?: string,"skapad_av"?: string | null,"slug": string,"status"?: Database["public"]['Enums']["sak_status"],"toppkategori"?: boolean
+                  }
+                  Update: {
+                    "beskrivning"?: string | null,"id"?: string,"namn"?: string,"skapad"?: string,"skapad_av"?: string | null,"slug"?: string,"status"?: Database["public"]['Enums']["sak_status"],"toppkategori"?: boolean
+                  }
+                  Relationships: [
+                    
+                  ]
                 }
           }
           Views: {
@@ -48,7 +62,7 @@ export type Database = {
                            }
           }
           Enums: {
-            [_ in never]: never
+            "sak_status": "synlig"|"granskas"|"dold"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -168,7 +182,7 @@ export const Constants = {
           }
         },"public": {
           Enums: {
-            
+            "sak_status": ["synlig", "granskas", "dold"]
           }
         }
 } as const

@@ -33,22 +33,22 @@ Ta en uppgift i taget, uppifrån. Bocka av först när kontrollen är grön. Sta
 
 ## Etapp 6: saker
 
-- [ ] **T24. `slugify()`**
+- [x] **T24. `slugify()`**
   - Krav: `slugify(namn)` enligt specen: små bokstäver, å och ä blir a, ö blir o, allt annat än a–z och 0–9 blir bindestreck, inga bindestreck i kanterna. Test först.
   - Kontroll: `pnpm test` grönt med fall som "Första måndagen på året", "Ljud i köket", "  Åre  " och "Göteborg/Mölndal".
   - Filer: `src/lib/slug.ts`, `tests/unit/slug.test.ts`
 
-- [ ] **T25. Tabellen `saker`**
+- [x] **T25. Tabellen `saker`**
   - Krav: migrering med enum `sak_status`, tabellen enligt specen, unikt index på `lower(trim(namn))` och på `slug`, RLS och grants i samma fil (`select` till `anon` och `authenticated`, `insert` och `update` till `authenticated`, ingen `delete`). Regler: besökare ser bara `synlig`, admin ser allt och får skriva. Kontrollera om svensk ICU-sortering finns i Supabase. `pnpm db:types` efteråt. pgTAP först.
   - Kontroll: `pnpm db:test` grönt med test för läsning per roll, skrivning per roll, att ingen kan radera och att namn krockar oavsett skiftläge.
   - Filer: `supabase/migrations/<tid>_saker.sql`, `supabase/tests/saker.test.sql`, `src/lib/supabase/types.ts`
 
-- [ ] **T26. De elva toppkategorierna**
+- [x] **T26. De elva toppkategorierna**
   - Krav: migrering som lägger in Platser, Natur, Tider, Händelser och ögonblick, Göranden och vanor, Känslor och tillstånd, Sinnesintryck, Mat och dryck, Ting, Människor och roller, Kultur med `toppkategori = true`, status `synlig` och slug enligt `slugify()`. `skapad_av` är tom.
   - Kontroll: pgTAP-test att alla elva finns och är toppkategorier.
   - Filer: `supabase/migrations/<tid>_toppkategorier.sql`, `supabase/tests/saker.test.sql`
 
-- [ ] **T27. Saker i kontrollrummet**
+- [x] **T27. Saker i kontrollrummet**
   - Krav: `/kontrollrum/saker` listar alla saker i svensk ordning med status. "Ny sak" med namn och beskrivning, slug skapas automatiskt. Redigera namn, beskrivning och status ("Dölj" sätter `dold`). Serverfunktioner anropar `requireAdmin()` först. Namnkrock ger "Det finns redan en sak som heter …". Länk från kontrollrummets startsida.
   - Kontroll: klicktester för skapa, ändra, dölja och namnkrock. `pnpm build` grönt.
   - Filer: `src/app/kontrollrum/saker/*`, `src/lib/saker/*`, `tests/unit/saker-validering.test.ts`, `tests/e2e/saker.spec.ts`
