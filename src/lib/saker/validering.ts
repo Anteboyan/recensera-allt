@@ -40,3 +40,27 @@ export function validateStatus(value: unknown): SakStatus | null {
 export function slugCandidate(base: string, attempt: number): string {
   return attempt === 1 ? base : `${base}-${attempt}`;
 }
+
+export type NamnValidering = { ok: true; namn: string } | { ok: false; fel: string };
+
+// Alias: ett namn som inte är tomt. Det behöver ingen slug.
+export function validateAlias(value: unknown): NamnValidering {
+  const namn = text(value).normalize("NFC").trim();
+  if (!namn) return { ok: false, fel: "Skriv ett alias." };
+  return { ok: true, namn };
+}
+
+// Tagg: som en sak behöver den gå att göra en adress av.
+export function validateTagg(value: unknown): NamnValidering {
+  const namn = text(value).normalize("NFC").trim();
+  if (!namn) return { ok: false, fel: "Skriv en tagg." };
+  if (!slugify(namn)) {
+    return { ok: false, fel: "Taggen måste innehålla minst en bokstav (a–ö) eller siffra." };
+  }
+  return { ok: true, namn };
+}
+
+// Samma jämförelse som databasens unika regler: utan skiftläge och kantmellanslag.
+export function sammaNamn(a: string, b: string): boolean {
+  return a.trim().toLocaleLowerCase("sv") === b.trim().toLocaleLowerCase("sv");
+}

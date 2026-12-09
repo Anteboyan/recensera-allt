@@ -7,7 +7,14 @@ import {
   isTaggSlugConflict,
   taggErrorMessage,
 } from "@/lib/saker/fel";
-import { slugCandidate, validateSak, validateStatus } from "@/lib/saker/validering";
+import {
+  sammaNamn,
+  slugCandidate,
+  validateAlias,
+  validateSak,
+  validateStatus,
+  validateTagg,
+} from "@/lib/saker/validering";
 
 describe("validateSak", () => {
   it("tar bort mellanslag i kanterna och ger tom beskrivning som null", () => {
@@ -205,5 +212,32 @@ describe("isTaggSlugConflict", () => {
         message: 'duplicate key value violates unique constraint "saker_slug_unik"',
       }),
     ).toBe(false);
+  });
+});
+
+describe("validateAlias och validateTagg", () => {
+  it("tar bort kantmellanslag", () => {
+    expect(validateAlias("  Måndagar ")).toEqual({ ok: true, namn: "Måndagar" });
+    expect(validateTagg(" jobbigt ")).toEqual({ ok: true, namn: "jobbigt" });
+  });
+
+  it("kräver ett namn", () => {
+    expect(validateAlias("  ")).toEqual({ ok: false, fel: "Skriv ett alias." });
+    expect(validateTagg(null)).toEqual({ ok: false, fel: "Skriv en tagg." });
+  });
+
+  it("kräver att en tagg går att göra en adress av", () => {
+    expect(validateTagg("!!!")).toEqual({
+      ok: false,
+      fel: "Taggen måste innehålla minst en bokstav (a–ö) eller siffra.",
+    });
+  });
+});
+
+describe("sammaNamn", () => {
+  it("jämför utan skiftläge och kantmellanslag, även å, ä och ö", () => {
+    expect(sammaNamn(" JOBBIGT ", "jobbigt")).toBe(true);
+    expect(sammaNamn("ÅÄÖ", "åäö")).toBe(true);
+    expect(sammaNamn("al", "ål")).toBe(false);
   });
 });

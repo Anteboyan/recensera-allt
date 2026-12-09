@@ -67,7 +67,7 @@ Ta en uppgift i taget, uppifrån. Bocka av först när kontrollen är grön. Sta
   - Kontroll: `pnpm db:test` grönt med test för läsning och skrivning per roll och dubbletter.
   - Filer: `supabase/migrations/<tid>_taggar.sql`, `supabase/tests/taggar.test.sql`, `src/lib/supabase/types.ts`
 
-- [ ] **T30. Alias och taggar i kontrollrummet**
+- [x] **T30. Alias och taggar i kontrollrummet**
   - Krav: på `/kontrollrum/saker/[id]`: lägg till och ta bort alias, välj befintlig tagg eller skapa ny, ta bort tagg från saken. Krock ger ett svenskt felmeddelande.
   - Kontroll: klicktester för alias, krock och taggar.
   - Filer: `src/app/kontrollrum/saker/[id]/*`, `src/lib/saker/*`, `tests/e2e/saker.spec.ts`

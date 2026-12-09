@@ -98,3 +98,86 @@ test.describe("saker i kontrollrummet", () => {
     );
   });
 });
+
+test.describe("alias och taggar i kontrollrummet", () => {
+  test.beforeEach(async ({ page }) => {
+    await logIn(page, "anton@lokal.test");
+    await expect(page).toHaveURL("/kontrollrum");
+  });
+
+  async function openNySak(page: Page, namn: string) {
+    await createSak(page, namn);
+    await expect(page).toHaveURL("/kontrollrum/saker");
+    await row(page, namn).getByRole("link").click();
+    await expect(page.getByRole("heading", { level: 1, name: namn })).toBeVisible();
+  }
+
+  test("lägger till och tar bort alias", async ({ page }) => {
+    const namn = `Måndag ${run}`;
+    const alias = `Måndagar ${run}`;
+    await openNySak(page, namn);
+
+    const aliasLista = page.getByRole("list", { name: "Alias" });
+    await page.getByLabel("Nytt alias").fill(alias);
+    await page.getByRole("button", { name: "Lägg till alias" }).click();
+    await expect(aliasLista.getByRole("listitem")).toHaveText([new RegExp(alias)]);
+    await expect(page.getByLabel("Nytt alias")).toHaveValue("");
+
+    await page.getByRole("button", { name: `Ta bort aliaset ${alias}` }).click();
+    await expect(aliasLista.getByRole("listitem")).toHaveCount(0);
+  });
+
+  test("alias som krockar med en sak eller ett alias ger svenskt felmeddelande", async ({
+    page,
+  }) => {
+    const namn = `Krocksak ${run}`;
+    const alias = `Krockalias ${run}`;
+    await openNySak(page, namn);
+
+    await page.getByLabel("Nytt alias").fill("tider");
+    await page.getByRole("button", { name: "Lägg till alias" }).click();
+    await expect(page.getByRole("main").getByRole("alert")).toHaveText(
+      "Det finns redan en sak som heter tider.",
+    );
+
+    await page.getByLabel("Nytt alias").fill(alias);
+    await page.getByRole("button", { name: "Lägg till alias" }).click();
+    await expect(page.getByRole("list", { name: "Alias" })).toContainText(alias);
+
+    // En ny sak som heter som aliaset stoppas.
+    await createSak(page, alias.toUpperCase());
+    await expect(page.getByRole("main").getByRole("alert")).toHaveText(
+      `Det finns redan ett alias som heter ${alias.toUpperCase()}.`,
+    );
+  });
+
+  test("skapar en ny tagg, återanvänder den och tar bort den från saken", async ({ page }) => {
+    const forsta = `Taggsak ett ${run}`;
+    const andra = `Taggsak två ${run}`;
+    const tagg = `jobbigt ${run}`;
+
+    await openNySak(page, forsta);
+    const taggLista = page.getByRole("list", { name: "Taggar" });
+    await page.getByLabel("Tagg", { exact: true }).fill(tagg);
+    await page.getByRole("button", { name: "Lägg till tagg" }).click();
+    await expect(taggLista.getByRole("listitem")).toHaveText([new RegExp(tagg)]);
+
+    // Samma tagg igen ger ett felmeddelande.
+    await page.getByLabel("Tagg", { exact: true }).fill(tagg.toUpperCase());
+    await page.getByRole("button", { name: "Lägg till tagg" }).click();
+    await expect(page.getByRole("main").getByRole("alert")).toHaveText(
+      `Saken har redan taggen ${tagg}.`,
+    );
+
+    // En annan sak får samma tagg, oavsett skiftläge, utan att en ny skapas.
+    await openNySak(page, andra);
+    await page.getByLabel("Tagg", { exact: true }).fill(`  ${tagg.toUpperCase()} `);
+    await page.getByRole("button", { name: "Lägg till tagg" }).click();
+    await expect(page.getByRole("list", { name: "Taggar" }).getByRole("listitem")).toHaveText([
+      new RegExp(tagg),
+    ]);
+
+    await page.getByRole("button", { name: `Ta bort taggen ${tagg}` }).click();
+    await expect(page.getByRole("list", { name: "Taggar" }).getByRole("listitem")).toHaveCount(0);
+  });
+});
