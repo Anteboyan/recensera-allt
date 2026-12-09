@@ -73,14 +73,14 @@ isOneToOne: false
                   ]
                 },"recensioner": {
                   Row: {
-                    "andrad": string | null,"betyg": number,"id": string,"profil_id": string,"rubrik": string | null,"sak_id": string,"skapad": string,"status": Database["public"]['Enums']["recension_status"],"text": string
+                    "andrad": string | null,"betyg": number,"id": string,"profil_id": string,"rubrik": string | null,"sak_id": string,"skapad": string,"status": Database["public"]['Enums']["recension_status"],"svar_till": string | null,"text": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "andrad"?: string | null,"betyg": number,"id"?: string,"profil_id"?: string,"rubrik"?: string | null,"sak_id": string,"skapad"?: string,"status"?: Database["public"]['Enums']["recension_status"],"text": string
+                    "andrad"?: string | null,"betyg": number,"id"?: string,"profil_id"?: string,"rubrik"?: string | null,"sak_id": string,"skapad"?: string,"status"?: Database["public"]['Enums']["recension_status"],"svar_till"?: string | null,"text": string
                   }
                   Update: {
-                    "andrad"?: string | null,"betyg"?: number,"id"?: string,"profil_id"?: string,"rubrik"?: string | null,"sak_id"?: string,"skapad"?: string,"status"?: Database["public"]['Enums']["recension_status"],"text"?: string
+                    "andrad"?: string | null,"betyg"?: number,"id"?: string,"profil_id"?: string,"rubrik"?: string | null,"sak_id"?: string,"skapad"?: string,"status"?: Database["public"]['Enums']["recension_status"],"svar_till"?: string | null,"text"?: string
                   }
                   Relationships: [
                     {
@@ -94,6 +94,12 @@ isOneToOne: false
       columns: ["sak_id"]
 isOneToOne: false
       referencedRelation: "saker"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "recensioner_svar_till_fkey"
+      columns: ["svar_till"]
+isOneToOne: false
+      referencedRelation: "recensioner"
       referencedColumns: ["id"]
     }
                   ]

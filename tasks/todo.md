@@ -28,7 +28,7 @@ Ta en uppgift i taget, uppifrån. Bocka av först när kontrollen är grön. Sta
 
 ## Etapp 10: svar och saksiffror
 
-- [ ] **T39. Svarsreglerna** *(föreslå `/model opus`)*
+- [x] **T39. Svarsreglerna** *(föreslå `/model opus`)*
   - Krav: ny migrering som lägger till `svar_till` → `recensioner` (`on delete set null`) och en trigger som stoppar svar på en annan sak och svar på sitt eget omdöme, med tydliga felmeddelanden. Inget gränssnitt. `pnpm db:types` efteråt. pgTAP först.
   - Kontroll: `pnpm db:test` grönt med två påhittade användare: giltigt svar går igenom, svar på annan sak stoppas, svar på sig själv stoppas.
   - Filer: `supabase/migrations/<tid>_svar.sql`, `supabase/tests/recensioner.test.sql`, `src/lib/supabase/types.ts`
