@@ -1,6 +1,6 @@
 # Spec: omdomen
 
-Del 3 av 7 i steg 1. Utkast 9 december 2026, väntar på Antons godkännande. Kartan finns i `SPEC.md`. Bygger på `specs/grund.md` och `specs/sakregister.md`.
+Del 3 av 7 i steg 1. Godkänd av Anton 9 december 2026. Kartan finns i `SPEC.md`. Bygger på `specs/grund.md` och `specs/sakregister.md`.
 
 ## Beslut
 
@@ -26,7 +26,7 @@ Det här har jag utgått från. Rätta det som är fel innan etapp 9 byggs.
 2. **`profiler.id` är samma som `auth.users.id`** (`on delete cascade`). Profilen skapas av personen själv, i steg 1 på sidan "Min profil" i kontrollrummet. Ingen trigger på `auth.users`.
 3. **Profilen har bara `smeknamn` i steg 1:** 2–30 tecken efter trim, unikt utan hänsyn till stora och små bokstäver. Övriga fält i datamodellen (presentation, låt, nivå, gästbok, senast inne, län) läggs till som nya kolumner i steg 2 och 3.
 4. **`recensioner.status`** får samma värden som saker: `synlig`, `granskas`, `dold`, standard `synlig`. Datamodellen anger inga värden.
-5. **Textlängd räknas efter trim:** minst 140 tecken, högst 10 000. Taket är mitt eget förslag och står inte i underlaget. En rubrik som finns får inte vara tom och får vara högst 120 tecken, också mitt eget förslag.
+5. **Textlängd räknas efter trim:** minst 140 tecken, högst 10 000. Taket är mitt eget förslag och står inte i underlaget. Visar statistiken senare att många slår i taket, ses det över (se Öppna frågor). En rubrik som finns får inte vara tom och får vara högst 120 tecken, också mitt eget förslag.
 6. **`andrad`** sätts av en trigger när betyg, rubrik eller text ändras. Ingen historik över ändringar sparas.
 7. **Sajtens snitt *m*** i formeln för viktat betyg är medelvärdet av alla synliga betyg, per omdöme och inte per sak. *C* = 10, enligt datamodellen.
 8. **Bara synliga omdömen räknas** in i saksiffrorna, även för saker som är dolda. Siffrorna för en dold sak finns kvar men syns inte publikt. Spridning är standardavvikelsen och är tom när antalet är under 2.
@@ -190,3 +190,4 @@ Samma som i grund, sakregister och `CLAUDE.md`. Dessutom:
 2. **Prestanda.** Hela `saksiffror` räknas om vid varje omdöme. Det går snabbt i steg 1. När det blir många saker räknas bara den ändrade saken om direkt, och *m* uppdateras med ett schemalagt jobb.
 3. **Rang, plats i kategori och trendande** specas i `bladdra`. Trendande kräver ett jobb som körs varje timme (`pg_cron` eller liknande), vilket inte är kontrollerat i Supabase än.
 4. **Sammanslagning** av saker med omdömen från samma person specas i `kontrollrum`.
+5. **Taket på 10 000 tecken (tillagt 9 december 2026).** Om statistiken visar att många slår i taket ska det ses över. Anton vill bygga en egen motor för detaljerad beteendestatistik. Den har ingen plats i kartan än och specas som en egen del. Till dess räcker det att kunna se hur långa texterna är, vilket redan går att fråga fram ur `recensioner`.
