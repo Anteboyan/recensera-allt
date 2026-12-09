@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 
 import { requireAdmin } from "@/lib/auth";
 import { saveOmdome, setOmdomeSynligt } from "@/lib/omdomen/actions";
+import { formatSnitt, formatSpridning } from "@/lib/omdomen/format";
 import { hideSak, updateSak } from "@/lib/saker/actions";
 import { addAlias, addTagg, removeAlias, removeTagg } from "@/lib/saker/alias-taggar";
 import { addForalder, bytPrimar, removeForalder } from "@/lib/saker/tradet";
@@ -47,6 +48,7 @@ export default async function SakPage({ params }: PageProps<"/kontrollrum/saker/
     sakerSvar,
     profilSvar,
     omdomeSvar,
+    siffrorSvar,
   ] = await Promise.all([
     supabase.from("alias").select("id, namn").eq("sak_id", sak.id).order("namn"),
     supabase.from("sak_taggar").select("taggar(id, namn)").eq("sak_id", sak.id),
@@ -68,6 +70,12 @@ export default async function SakPage({ params }: PageProps<"/kontrollrum/saker/
       .eq("sak_id", sak.id)
       .eq("profil_id", claims.sub)
       .maybeSingle(),
+    // Det viktade betyget hämtas inte: det visas aldrig som siffra.
+    supabase
+      .from("saksiffror")
+      .select("antal, snitt, spridning")
+      .eq("sak_id", sak.id)
+      .maybeSingle(),
   ]);
   for (const svar of [
     aliasSvar,
@@ -79,6 +87,7 @@ export default async function SakPage({ params }: PageProps<"/kontrollrum/saker/
     sakerSvar,
     profilSvar,
     omdomeSvar,
+    siffrorSvar,
   ]) {
     if (svar.error) throw new Error(`Kunde inte hämta saken: ${svar.error.message}`);
   }
@@ -104,6 +113,7 @@ export default async function SakPage({ params }: PageProps<"/kontrollrum/saker/
     .map((s) => s.namn);
   const dold = (id: string) => (dolda.has(id) ? " (dold)" : "");
   const omdome = omdomeSvar.data;
+  const siffror = siffrorSvar.data;
 
   return (
     <main>
@@ -132,6 +142,17 @@ export default async function SakPage({ params }: PageProps<"/kontrollrum/saker/
         <form action={hideSak.bind(null, sak.id)}>
           <button type="submit">Dölj</button>
         </form>
+      )}
+
+      <h2 id="saksiffror-rubrik">Saksiffror</h2>
+      {siffror ? (
+        <ul aria-labelledby="saksiffror-rubrik">
+          <li>Antal: {siffror.antal}</li>
+          <li>Snitt: {formatSnitt(siffror.snitt)}</li>
+          <li>Spridning: {formatSpridning(siffror.spridning)}</li>
+        </ul>
+      ) : (
+        <p>Inga omdömen än.</p>
       )}
 
       <h2>Ditt omdöme</h2>

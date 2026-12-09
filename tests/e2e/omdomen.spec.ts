@@ -141,3 +141,65 @@ test.describe("ditt omdöme", () => {
     await expect(page).toHaveURL("/kontrollrum/profil");
   });
 });
+
+test.describe("saksiffror och mina omdömen", () => {
+  test("sakens sida visar siffrorna, som räknas om när betyget ändras", async ({ page }) => {
+    await logIn(page, "anton@lokal.test");
+    await expect(page).toHaveURL("/kontrollrum");
+    await openNySak(page, `Onsdag ${run}`);
+
+    const siffror = page.getByRole("list", { name: "Saksiffror" });
+    await expect(page.getByText("Inga omdömen än.")).toBeVisible();
+
+    await betyg(page, 2).check();
+    await page.getByLabel("Text").fill(`Mitt i veckan. ${"Varken eller, mest eller. ".repeat(6)}`);
+    await page.getByRole("button", { name: "Spara omdömet" }).click();
+    await expect(page.getByText("Omdömet är sparat.")).toBeVisible();
+    await page.reload();
+    await expect(siffror).toContainText("Antal: 1");
+    await expect(siffror).toContainText("Snitt: 2,0");
+    await expect(siffror).toContainText("Spridning: kräver minst 2 omdömen");
+    // Det viktade betyget visas aldrig.
+    await expect(page.getByText(/viktat/i)).toHaveCount(0);
+
+    await betyg(page, 3).check();
+    await page.getByRole("button", { name: "Spara ändringen" }).click();
+    await expect(page.getByText("Omdömet är sparat.")).toBeVisible();
+    await page.reload();
+    await expect(siffror).toContainText("Snitt: 3,0");
+
+    // Ett dolt omdöme räknas inte.
+    await page.getByRole("button", { name: "Dölj omdömet" }).click();
+    await expect(page.getByText("Omdömet är dolt.")).toBeVisible();
+    await expect(page.getByText("Inga omdömen än.")).toBeVisible();
+  });
+
+  test("Mina omdömen listar egna omdömen med sak, betyg, rubrik och status", async ({ page }) => {
+    await logIn(page, "anton@lokal.test");
+    await expect(page).toHaveURL("/kontrollrum");
+    const namn = `Torsdag ${run}`;
+    await openNySak(page, namn);
+
+    await betyg(page, 4).check();
+    await page.getByLabel("Rubrik (frivillig)").fill("Nästan helg");
+    await page.getByLabel("Text").fill(`Torsdagen bär fredagen på ryggen. ${"Det märks. ".repeat(12)}`);
+    await page.getByRole("button", { name: "Spara omdömet" }).click();
+    await expect(page.getByText("Omdömet är sparat.")).toBeVisible();
+
+    await page.goto("/kontrollrum");
+    await page.getByRole("link", { name: "Mina omdömen" }).click();
+    await expect(page).toHaveURL("/kontrollrum/omdomen");
+    await expect(page.getByRole("heading", { level: 1, name: "Mina omdömen" })).toBeVisible();
+
+    // Nyast först: omdömet som just skrevs ligger överst.
+    const forsta = page.getByRole("row").nth(1);
+    await expect(forsta.getByRole("link", { name: namn, exact: true })).toBeVisible();
+    await expect(forsta).toContainText("4");
+    await expect(forsta).toContainText("Nästan helg");
+    await expect(forsta).toContainText("Synlig");
+    await expect(forsta).toContainText(/\d{1,2} [a-zåäö]+ \d{4}/);
+
+    await forsta.getByRole("link", { name: namn, exact: true }).click();
+    await expect(page.getByRole("heading", { level: 1, name: namn })).toBeVisible();
+  });
+});
