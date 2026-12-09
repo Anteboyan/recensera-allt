@@ -21,9 +21,14 @@ function text(value: unknown): string {
   return typeof value === "string" ? value : "";
 }
 
+// Det som inte syns ändras utan fråga: mellanslag i kanterna och flera i rad.
+function cleanName(value: unknown): string {
+  return text(value).normalize("NFC").replace(/\s+/g, " ").trim();
+}
+
 export function validateSak(input: { namn: unknown; beskrivning: unknown }): SakValidering {
   // NFC: Å ska vara ett tecken, även om det klistrats in som A plus ring.
-  const namn = text(input.namn).normalize("NFC").trim();
+  const namn = cleanName(input.namn);
   if (!namn) return { ok: false, fel: "Skriv ett namn." };
   if (!slugify(namn)) {
     return { ok: false, fel: "Namnet måste innehålla minst en bokstav (a–ö) eller siffra." };
@@ -45,14 +50,14 @@ export type NamnValidering = { ok: true; namn: string } | { ok: false; fel: stri
 
 // Alias: ett namn som inte är tomt. Det behöver ingen slug.
 export function validateAlias(value: unknown): NamnValidering {
-  const namn = text(value).normalize("NFC").trim();
+  const namn = cleanName(value);
   if (!namn) return { ok: false, fel: "Skriv ett alias." };
   return { ok: true, namn };
 }
 
 // Tagg: sparas med små bokstäver och behöver, som en sak, gå att göra en adress av.
 export function validateTagg(value: unknown): NamnValidering {
-  const namn = text(value).normalize("NFC").trim().toLocaleLowerCase("sv");
+  const namn = cleanName(value).toLocaleLowerCase("sv");
   if (!namn) return { ok: false, fel: "Skriv en tagg." };
   if (!slugify(namn)) {
     return { ok: false, fel: "Taggen måste innehålla minst en bokstav (a–ö) eller siffra." };
