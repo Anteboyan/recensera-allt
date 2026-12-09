@@ -9,7 +9,7 @@ Ta en uppgift i taget, uppifrån. Bocka av först när kontrollen är grön. Sta
   - Kontroll: `pnpm db:test` grönt med test för läsning per roll, att man bara kan skriva sin egen rad, att `id` inte går att ändra, smeknamnskrock oavsett skiftläge, för kort och för långt smeknamn och att ingen kan radera.
   - Filer: `supabase/migrations/<tid>_profiler.sql`, `supabase/tests/profiler.test.sql`, `supabase/seed.sql`, `src/lib/supabase/types.ts`
 
-- [ ] **T36. Min profil i kontrollrummet**
+- [x] **T36. Min profil i kontrollrummet**
   - Krav: `/kontrollrum/profil` visar smeknamnet eller ett tomt fält. Spara skapar profilen första gången och ändrar den sedan. Serverfunktionen anropar `requireAdmin()` först. Krock ger "Smeknamnet är redan taget." Länk från kontrollrummets startsida.
   - Kontroll: enhetstest för validering av smeknamn, klicktest för att sätta och byta smeknamn.
   - Filer: `src/app/kontrollrum/profil/page.tsx`, `src/lib/profiler/*`, `tests/unit/profil-validering.test.ts`, `tests/e2e/omdomen.spec.ts`

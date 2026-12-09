@@ -15,7 +15,8 @@ export default async function ControlRoomPage() {
     <main>
       <h1>Hej Anton</h1>
       <nav>
-        <Link href="/kontrollrum/saker">Saker</Link>
+        <Link href="/kontrollrum/saker">Saker</Link>{" "}
+        <Link href="/kontrollrum/profil">Min profil</Link>
       </nav>
       <form action={logOut}>
         <button type="submit">Logga ut</button>
