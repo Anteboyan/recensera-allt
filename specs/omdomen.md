@@ -27,7 +27,7 @@ Det här har jag utgått från. Rätta det som är fel innan etapp 9 byggs.
 3. **Profilen har bara `smeknamn` i steg 1:** 2–30 tecken efter trim, unikt utan hänsyn till stora och små bokstäver. Övriga fält i datamodellen (presentation, låt, nivå, gästbok, senast inne, län) läggs till som nya kolumner i steg 2 och 3.
 4. **`recensioner.status`** får samma värden som saker: `synlig`, `granskas`, `dold`, standard `synlig`. Datamodellen anger inga värden.
 5. **Textlängd räknas efter trim:** minst 140 tecken, högst 10 000. Taket är mitt eget förslag och står inte i underlaget. Visar statistiken senare att många slår i taket, ses det över (se Öppna frågor). En rubrik som finns får inte vara tom och får vara högst 120 tecken, också mitt eget förslag.
-6. **`andrad`** sätts av en trigger när betyg, rubrik eller text ändras. Ingen historik över ändringar sparas.
+6. **`andrad`** är tom när omdömet skapas och sätts av en trigger när betyg, rubrik eller text faktiskt ändras (bekräftat 9 december 2026). Ett statusbyte räknas inte. Ingen historik över ändringar sparas.
 7. **Sajtens snitt *m*** i formeln för viktat betyg är medelvärdet av alla synliga betyg, per omdöme och inte per sak. *C* = 10, enligt datamodellen.
 8. **Bara synliga omdömen räknas** in i saksiffrorna, även för saker som är dolda. Siffrorna för en dold sak finns kvar men syns inte publikt. Spridning är standardavvikelsen och är tom när antalet är under 2.
 9. **Trösklarna för vad som visas** (snitt från 5 omdömen och så vidare) hör till de publika sidorna i `bladdra`. Databasen räknar alltid, och kontrollrummet visar råa siffror.
@@ -120,6 +120,8 @@ Alla tabeller får RLS och uttryckliga `grant` i samma migrering som skapar dem.
 | `profiler` | allt | allt | Inloggad: insert och update av egen rad (`id = auth.uid()`). **Ingen får radera** |
 | `recensioner` | `status = 'synlig'` och saken synlig | samma, plus egna omdömen. Admin: allt | Inloggad: insert av egen (`profil_id = auth.uid()`). Update av egen, eller av admin. **Ingen får radera** |
 | `saksiffror` | saken synlig | samma. Admin: allt | **Ingen grant.** Bara funktionen skriver |
+
+**Kolumnspärr (beslutat 9 december 2026):** update ges bara på de kolumner som får ändras: `grant update (smeknamn)` på `profiler` och `grant update (betyg, rubrik, text, status)` på `recensioner`. Ingen kan flytta ett omdöme till en annan sak eller en annan person.
 
 Profilen innehåller bara smeknamnet, som är publikt enligt datamodellen. E-posten ligger kvar i inloggningssystemet.
 
