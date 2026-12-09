@@ -1,14 +1,9 @@
 // Översätter fel från databasen till svenska meddelanden i kontrollrummet.
 // Regelnamnen kommer från migreringarna och testas i supabase/tests/.
 
-export type DbError = { code?: string; message?: string };
+import { type DbError, GENERIC, NO_PERMISSION, violates } from "@/lib/db-fel";
 
-const NO_PERMISSION = "Du har inte behörighet att göra det här.";
-const GENERIC = "Något gick fel. Försök igen.";
-
-function violates(error: DbError, code: string, constraint: string): boolean {
-  return error.code === code && (error.message ?? "").includes(`"${constraint}"`);
-}
+export type { DbError };
 
 export function isSlugConflict(error: DbError): boolean {
   return violates(error, "23505", "saker_slug_unik");

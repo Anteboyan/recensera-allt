@@ -16,7 +16,7 @@ async function createSak(page: Page, namn: string, beskrivning = "") {
   await page.goto("/kontrollrum/saker/ny");
   await page.getByLabel("Namn").fill(namn);
   if (beskrivning) await page.getByLabel("Beskrivning").fill(beskrivning);
-  await page.getByRole("button", { name: "Spara" }).click();
+  await page.getByRole("button", { name: "Spara", exact: true }).click();
 }
 
 test.describe("saker i kontrollrummet", () => {
@@ -54,7 +54,7 @@ test.describe("saker i kontrollrummet", () => {
 
     await page.getByLabel("Namn").fill(nyttNamn);
     await page.getByLabel("Beskrivning").fill("Ny beskrivning.");
-    await page.getByRole("button", { name: "Spara" }).click();
+    await page.getByRole("button", { name: "Spara", exact: true }).click();
     await expect(page).toHaveURL("/kontrollrum/saker");
     await expect(row(page, nyttNamn)).toBeVisible();
     await expect(row(page, namn)).toHaveCount(0);
@@ -92,7 +92,7 @@ test.describe("saker i kontrollrummet", () => {
   test("tomt namn stoppas", async ({ page }) => {
     await page.goto("/kontrollrum/saker/ny");
     await page.getByLabel("Namn").fill("!!!");
-    await page.getByRole("button", { name: "Spara" }).click();
+    await page.getByRole("button", { name: "Spara", exact: true }).click();
     await expect(page.getByRole("main").getByRole("alert")).toHaveText(
       "Namnet måste innehålla minst en bokstav (a–ö) eller siffra.",
     );
