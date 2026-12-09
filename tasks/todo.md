@@ -76,22 +76,22 @@ Ta en uppgift i taget, uppifrån. Bocka av först när kontrollen är grön. Sta
 
 ## Etapp 8: trädet
 
-- [ ] **T31. Tabellen `sak_relationer` och trädreglerna** *(föreslå `/model opus`)*
+- [x] **T31. Tabellen `sak_relationer` och trädreglerna** *(föreslå `/model opus`)*
   - Krav: migrering med enum för typ och status, tabellen, RLS och grants. Regler: unikt par, ingen sak är sin egen förälder, cykelspärr (trigger med rekursiv fråga), högst en primär (unikt delindex), minst en primär (trigger som kontrolleras i slutet av transaktionen), toppkategori får ingen förälder. Besökare ser bara `godkand` där båda sakerna är synliga. pgTAP först, ett test per regel.
   - Kontroll: `pnpm db:test` grönt.
   - Filer: `supabase/migrations/<tid>_sak_relationer.sql`, `supabase/tests/tradet.test.sql`, `src/lib/supabase/types.ts`
 
-- [ ] **T32. Funktioner för trädet** *(föreslå `/model opus`)*
+- [x] **T32. Funktioner för trädet** *(föreslå `/model opus`)*
   - Krav: `koppla_foralder()`, `byt_primar_foralder()` (bara admin, säker `search_path`) och `brodsmulor()` (`security invoker`). `grant execute` uttryckligen. pgTAP först.
   - Kontroll: `pnpm db:test` grönt med test för första föräldern blir primär, byte av primär, icke-admin nekas, brödsmulor genom flera nivåer och att en dold förälder inte syns för besökare.
   - Filer: `supabase/migrations/<tid>_tradfunktioner.sql`, `supabase/tests/tradet.test.sql`, `src/lib/supabase/types.ts`
 
-- [ ] **T33. Trädet i kontrollrummet**
+- [x] **T33. Trädet i kontrollrummet**
   - Krav: på `/kontrollrum/saker/[id]`: brödsmulor överst, lista över föräldrar (primär markerad) och barn, lägg till förälder (sök bland saker), välj typ, byt primär, ta bort koppling. Fel från databasen (cykel, toppkategori) visas på svenska.
   - Kontroll: klicktest för exemplet i specens "Klart när" och för en cykel som stoppas.
   - Filer: `src/app/kontrollrum/saker/[id]/*`, `src/lib/saker/*`, `tests/e2e/saker.spec.ts`
 
-- [ ] **T34. Ut skarpt** *(fråga först)*
+- [x] **T34. Ut skarpt** *(fråga först)*
   - Krav: migreringarna mot staging, Anton provar förhandsadressen. Sedan `db push --remote --dry-run` mot skarpt, Antons klartecken, push, merge. Anton gör testet i specens "Klart när" skarpt. Uppdatera `SPEC.md` (sakregister: klar) och `README.md`.
   - Kontroll: Anton ser brödsmulorna Tider › Måndag › Första måndagen på året skarpt.
   - Filer: `SPEC.md`, `README.md`

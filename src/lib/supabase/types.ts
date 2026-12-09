@@ -57,6 +57,32 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"sak_relationer": {
+                  Row: {
+                    "barn_id": string,"foralder_id": string,"id": string,"primar": boolean,"skapad": string,"status": Database["public"]['Enums']["sak_relation_status"],"typ": Database["public"]['Enums']["sak_relation_typ"]
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "barn_id": string,"foralder_id": string,"id"?: string,"primar"?: boolean,"skapad"?: string,"status"?: Database["public"]['Enums']["sak_relation_status"],"typ": Database["public"]['Enums']["sak_relation_typ"]
+                  }
+                  Update: {
+                    "barn_id"?: string,"foralder_id"?: string,"id"?: string,"primar"?: boolean,"skapad"?: string,"status"?: Database["public"]['Enums']["sak_relation_status"],"typ"?: Database["public"]['Enums']["sak_relation_typ"]
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "sak_relationer_barn_id_fkey"
+      columns: ["barn_id"]
+isOneToOne: false
+      referencedRelation: "saker"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "sak_relationer_foralder_id_fkey"
+      columns: ["foralder_id"]
+isOneToOne: false
+      referencedRelation: "saker"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"sak_taggar": {
                   Row: {
                     "id": string,"sak_id": string,"satt_av": string | null,"skapad": string,"tagg_id": string
@@ -117,12 +143,23 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
-            "is_admin":
+            "brodsmulor":
+{ Args: { "sak": string }; Returns: {
+              "id": string,"namn": string,"niva": number,"slug": string
+            }[]
+                           },
+"byt_primar_foralder":
+{ Args: { "barn": string,"foralder": string }; Returns: undefined
+                           },
+"is_admin":
 { Args: Record<PropertyKey, never>; Returns: boolean
+                           },
+"koppla_foralder":
+{ Args: { "barn": string,"foralder": string,"primar"?: boolean,"typ": Database["public"]['Enums']["sak_relation_typ"] }; Returns: string
                            }
           }
           Enums: {
-            "sak_status": "synlig"|"granskas"|"dold"
+            "sak_relation_status": "godkand"|"foreslagen","sak_relation_typ": "variant"|"underart","sak_status": "synlig"|"granskas"|"dold"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -242,7 +279,7 @@ export const Constants = {
           }
         },"public": {
           Enums: {
-            "sak_status": ["synlig", "granskas", "dold"]
+            "sak_relation_status": ["godkand", "foreslagen"],"sak_relation_typ": ["variant", "underart"],"sak_status": ["synlig", "granskas", "dold"]
           }
         }
 } as const

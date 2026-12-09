@@ -233,3 +233,101 @@ test.describe("hjälp med slarvfel i namn", () => {
     await expect(page.getByRole("list", { name: "Alias" }).getByRole("listitem")).toHaveCount(0);
   });
 });
+
+test.describe("trädet i kontrollrummet", () => {
+  test.beforeEach(async ({ page }) => {
+    await logIn(page, "anton@lokal.test");
+    await expect(page).toHaveURL("/kontrollrum");
+  });
+
+  async function openSak(page: Page, namn: string) {
+    await page.goto("/kontrollrum/saker");
+    await row(page, namn).getByRole("link").click();
+    await expect(page.getByRole("heading", { level: 1, name: namn })).toBeVisible();
+  }
+
+  async function openNySak(page: Page, namn: string) {
+    await createSak(page, namn);
+    await expect(page).toHaveURL("/kontrollrum/saker");
+    await openSak(page, namn);
+  }
+
+  async function addForalder(page: Page, namn: string, primar = false) {
+    await page.getByLabel("Förälder", { exact: true }).fill(namn);
+    if (primar) await page.getByLabel("Gör till primär förälder").check();
+    await page.getByRole("button", { name: "Lägg till förälder" }).click();
+  }
+
+  function foraldrar(page: Page) {
+    return page.getByRole("list", { name: "Föräldrar" });
+  }
+
+  test("Tider › Måndag › Första måndagen på året", async ({ page }) => {
+    const mandag = `Måndag i trädet ${run}`;
+    const forsta = `Första måndagen på året ${run}`;
+
+    await openNySak(page, mandag);
+    await addForalder(page, "Tider");
+    await expect(foraldrar(page)).toContainText("Tider (Underart), primär");
+
+    await openNySak(page, forsta);
+    await addForalder(page, mandag);
+    await expect(page.getByRole("navigation", { name: "Brödsmulor" })).toHaveText(
+      `Tider › ${mandag} › ${forsta}`,
+    );
+
+    await page
+      .getByRole("navigation", { name: "Brödsmulor" })
+      .getByRole("link", { name: mandag })
+      .click();
+    await expect(page.getByRole("list", { name: "Barn" })).toContainText(forsta);
+  });
+
+  test("en cykel och ett okänt namn stoppas med svenska meddelanden", async ({ page }) => {
+    const a = `Cykel a ${run}`;
+    const b = `Cykel b ${run}`;
+    await createSak(page, b);
+    await openNySak(page, a);
+    await addForalder(page, b);
+    await expect(foraldrar(page)).toContainText(b);
+
+    await openSak(page, b);
+    await addForalder(page, a);
+    await expect(page.getByRole("main").getByRole("alert")).toHaveText(
+      `${a} ligger redan under ${b}, så kopplingen skulle bli en cirkel.`,
+    );
+
+    await addForalder(page, `Finns inte ${run}`);
+    await expect(page.getByRole("main").getByRole("alert")).toHaveText(
+      `Det finns ingen sak som heter Finns inte ${run}.`,
+    );
+  });
+
+  test("byter primär förälder och tar bort kopplingar", async ({ page }) => {
+    const namn = `Primärbyte ${run}`;
+    const smulor = page.getByRole("navigation", { name: "Brödsmulor" });
+    await openNySak(page, namn);
+    await addForalder(page, "Tider");
+    await expect(foraldrar(page)).toContainText("Tider");
+    await addForalder(page, "Natur");
+    await expect(foraldrar(page).getByRole("listitem")).toHaveCount(2);
+    await expect(smulor).toHaveText(`Tider › ${namn}`);
+
+    await page.getByRole("button", { name: "Gör Natur till primär" }).click();
+    await expect(smulor).toHaveText(`Natur › ${namn}`);
+
+    await page.getByRole("button", { name: "Ta bort kopplingen till Natur" }).click();
+    await expect(page.getByRole("main").getByRole("alert")).toHaveText(
+      "Välj en annan primär förälder innan du tar bort den här.",
+    );
+
+    await page.getByRole("button", { name: "Ta bort kopplingen till Tider" }).click();
+    await expect(foraldrar(page).getByRole("listitem")).toHaveText([/^Natur/]);
+  });
+
+  test("en toppkategori kan inte få en förälder", async ({ page }) => {
+    await openSak(page, "Tider");
+    await expect(page.getByRole("main")).toContainText("Toppkategorier har ingen förälder.");
+    await expect(page.getByRole("button", { name: "Lägg till förälder" })).toHaveCount(0);
+  });
+});
