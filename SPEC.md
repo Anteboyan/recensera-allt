@@ -10,7 +10,7 @@ Bara Anton använder sajten. Han lägger in saker, skriver omdömen och sköter 
 |---|---|---|---|---|
 | grund | Repo, Next.js, Supabase, admin-inloggning, publicering | – | `specs/grund.md` | Klar |
 | sakregister | Saker, trädet, alias, taggar | grund | `specs/sakregister.md` | Klar |
-| omdomen | Omdömen, snitt, viktat betyg, saksiffror | sakregister | – | Väntar |
+| omdomen | Omdömen, profiler, snitt, viktat betyg, saksiffror | sakregister | `specs/omdomen.md` | Spec skriven |
 | sok | Fulltext på svenska, stavning, betydelsesök | sakregister | – | Väntar |
 | bladdra | Saksidor, kategorisidor, topplistor, enkel startsida | omdomen, sok | – | Väntar |
 | kontrollrum | Förslag, logg, trädverktyg, dagens sak | sakregister, omdomen | – | Väntar |
