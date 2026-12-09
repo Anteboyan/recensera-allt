@@ -91,7 +91,7 @@ Ta en uppgift i taget, uppifrån. Bocka av först när kontrollen är grön. Sta
   - Kontroll: klicktest för exemplet i specens "Klart när" och för en cykel som stoppas.
   - Filer: `src/app/kontrollrum/saker/[id]/*`, `src/lib/saker/*`, `tests/e2e/saker.spec.ts`
 
-- [ ] **T34. Ut skarpt** *(fråga först)*
+- [x] **T34. Ut skarpt** *(fråga först)*
   - Krav: migreringarna mot staging, Anton provar förhandsadressen. Sedan `db push --remote --dry-run` mot skarpt, Antons klartecken, push, merge. Anton gör testet i specens "Klart när" skarpt. Uppdatera `SPEC.md` (sakregister: klar) och `README.md`.
   - Kontroll: Anton ser brödsmulorna Tider › Måndag › Första måndagen på året skarpt.
   - Filer: `SPEC.md`, `README.md`

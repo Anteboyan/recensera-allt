@@ -195,3 +195,4 @@ Samma som i grund och `CLAUDE.md`. Dessutom:
 
 1. **Adressformen för saker** (`/sak/mandag` eller `/tider/mandag`) avgörs i `bladdra`. Slug är unik för hela sajten oavsett.
 2. **Vem bygger `profiler`?** Kartan säger det inte. Förslag: `omdomen`, eftersom recensioner behöver en profil.
+3. **Föreslagna relationer** (status `foreslagen`) räknas i dag med i cykelspärren och i reglerna för primär förälder, och en föreslagen relation kan vara primär. Inget skapar sådana relationer än. Hur en föreslagen primär förälder ska fungera avgörs i `kontrollrum` eller `ai-ordning`.
