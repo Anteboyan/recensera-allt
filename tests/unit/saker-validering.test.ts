@@ -5,6 +5,7 @@ import {
   dbErrorMessage,
   isSlugConflict,
   isTaggSlugConflict,
+  relationErrorMessage,
   taggErrorMessage,
 } from "@/lib/saker/fel";
 import {
@@ -251,5 +252,53 @@ describe("sammaNamn", () => {
     expect(sammaNamn(" JOBBIGT ", "jobbigt")).toBe(true);
     expect(sammaNamn("ÅÄÖ", "åäö")).toBe(true);
     expect(sammaNamn("al", "ål")).toBe(false);
+  });
+});
+
+describe("relationErrorMessage", () => {
+  const namn = { barn: "Måndag", foralder: "Tider" };
+  const fall: [string, string, string][] = [
+    [
+      "23514",
+      'kopplingen skulle ge en cykel "sak_relationer_cykel"',
+      "Tider ligger redan under Måndag, så kopplingen skulle bli en cirkel.",
+    ],
+    [
+      "23514",
+      'violates check constraint "sak_relationer_inte_egen_foralder"',
+      "En sak kan inte vara sin egen förälder.",
+    ],
+    [
+      "23514",
+      'en toppkategori har ingen förälder "sak_relationer_toppkategori"',
+      "Måndag är en toppkategori och kan inte ha någon förälder.",
+    ],
+    [
+      "23514",
+      'en sak med föräldrar måste ha en primär förälder "sak_relationer_minst_en_primar"',
+      "Välj en annan primär förälder innan du tar bort den här.",
+    ],
+    [
+      "23505",
+      'duplicate key value violates unique constraint "sak_relationer_en_primar"',
+      "Måndag har redan en primär förälder.",
+    ],
+    [
+      "23505",
+      'duplicate key value violates unique constraint "sak_relationer_par_unik"',
+      "Tider är redan förälder till Måndag.",
+    ],
+    [
+      "P0002",
+      'saken är inte förälder "sak_relationer_finns_inte"',
+      "Tider är inte längre förälder till Måndag.",
+    ],
+    ["23503", "violates foreign key constraint", "Saken finns inte längre."],
+    ["42501", "bara admin får ändra trädet", "Du har inte behörighet att göra det här."],
+    ["XX000", "något", "Något gick fel. Försök igen."],
+  ];
+
+  it.each(fall)("översätter %s %s", (code, message, svar) => {
+    expect(relationErrorMessage({ code, message }, namn)).toBe(svar);
   });
 });

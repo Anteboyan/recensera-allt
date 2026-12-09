@@ -43,6 +43,37 @@ export function aliasErrorMessage(error: DbError, namn: string): string {
   return GENERIC;
 }
 
+// Regelnamnen kommer från migreringarna för sak_relationer och trädfunktionerna.
+export function relationErrorMessage(
+  error: DbError,
+  { barn, foralder }: { barn: string; foralder: string },
+): string {
+  if (violates(error, "23514", "sak_relationer_cykel")) {
+    return `${foralder} ligger redan under ${barn}, så kopplingen skulle bli en cirkel.`;
+  }
+  if (violates(error, "23514", "sak_relationer_inte_egen_foralder")) {
+    return "En sak kan inte vara sin egen förälder.";
+  }
+  if (violates(error, "23514", "sak_relationer_toppkategori")) {
+    return `${barn} är en toppkategori och kan inte ha någon förälder.`;
+  }
+  if (violates(error, "23514", "sak_relationer_minst_en_primar")) {
+    return "Välj en annan primär förälder innan du tar bort den här.";
+  }
+  if (violates(error, "23505", "sak_relationer_en_primar")) {
+    return `${barn} har redan en primär förälder.`;
+  }
+  if (violates(error, "23505", "sak_relationer_par_unik")) {
+    return `${foralder} är redan förälder till ${barn}.`;
+  }
+  if (violates(error, "P0002", "sak_relationer_finns_inte")) {
+    return `${foralder} är inte längre förälder till ${barn}.`;
+  }
+  if (error.code === "23503") return "Saken finns inte längre.";
+  if (error.code === "42501") return NO_PERMISSION;
+  return GENERIC;
+}
+
 export function taggErrorMessage(error: DbError, namn: string): string {
   if (violates(error, "23505", "taggar_namn_unik")) {
     return `Det finns redan en tagg som heter ${namn}.`;

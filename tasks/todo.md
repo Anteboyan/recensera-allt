@@ -86,7 +86,7 @@ Ta en uppgift i taget, uppifrån. Bocka av först när kontrollen är grön. Sta
   - Kontroll: `pnpm db:test` grönt med test för första föräldern blir primär, byte av primär, icke-admin nekas, brödsmulor genom flera nivåer och att en dold förälder inte syns för besökare.
   - Filer: `supabase/migrations/<tid>_tradfunktioner.sql`, `supabase/tests/tradet.test.sql`, `src/lib/supabase/types.ts`
 
-- [ ] **T33. Trädet i kontrollrummet**
+- [x] **T33. Trädet i kontrollrummet**
   - Krav: på `/kontrollrum/saker/[id]`: brödsmulor överst, lista över föräldrar (primär markerad) och barn, lägg till förälder (sök bland saker), välj typ, byt primär, ta bort koppling. Fel från databasen (cykel, toppkategori) visas på svenska.
   - Kontroll: klicktest för exemplet i specens "Klart när" och för en cykel som stoppas.
   - Filer: `src/app/kontrollrum/saker/[id]/*`, `src/lib/saker/*`, `tests/e2e/saker.spec.ts`
