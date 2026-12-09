@@ -14,7 +14,7 @@ Ta en uppgift i taget, uppifrån. Bocka av först när kontrollen är grön. Sta
   - Kontroll: enhetstest för validering av smeknamn, klicktest för att sätta och byta smeknamn.
   - Filer: `src/app/kontrollrum/profil/page.tsx`, `src/lib/profiler/*`, `tests/unit/profil-validering.test.ts`, `tests/e2e/omdomen.spec.ts`
 
-- [ ] **T37. Tabellen `recensioner`** *(föreslå `/model opus`)*
+- [x] **T37. Tabellen `recensioner`** *(föreslå `/model opus`)*
   - Krav: migrering med enum `recension_status` och tabellen enligt specen, utan `svar_till` (den kommer i T39). Check-regler: betyg 1–5, text 140–10 000 tecken efter trim, rubrik inte tom och högst 120 tecken. Unikt par (`sak_id`, `profil_id`). `profil_id` sätts till `auth.uid()` som standard. Trigger som sätter `andrad` när betyg, rubrik eller text ändras (tom vid insert). RLS och grants enligt specen, update bara på `betyg`, `rubrik`, `text` och `status`, ingen `delete`. `pnpm db:types` efteråt. pgTAP först.
   - Kontroll: `pnpm db:test` grönt med test för läsning per roll (besökare, annan inloggad, ägare, admin), dolt omdöme och omdöme om dold sak, insert bara som sig själv, betyg 0 och 6, text 139 och 140 tecken, dubblett per sak, `andrad` (tom vid insert, orörd vid statusbyte), att `sak_id` och `profil_id` inte går att ändra och att ingen kan radera.
   - Filer: `supabase/migrations/<tid>_recensioner.sql`, `supabase/tests/recensioner.test.sql`, `src/lib/supabase/types.ts`

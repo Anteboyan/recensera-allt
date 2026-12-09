@@ -71,6 +71,32 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"recensioner": {
+                  Row: {
+                    "andrad": string | null,"betyg": number,"id": string,"profil_id": string,"rubrik": string | null,"sak_id": string,"skapad": string,"status": Database["public"]['Enums']["recension_status"],"text": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "andrad"?: string | null,"betyg": number,"id"?: string,"profil_id"?: string,"rubrik"?: string | null,"sak_id": string,"skapad"?: string,"status"?: Database["public"]['Enums']["recension_status"],"text": string
+                  }
+                  Update: {
+                    "andrad"?: string | null,"betyg"?: number,"id"?: string,"profil_id"?: string,"rubrik"?: string | null,"sak_id"?: string,"skapad"?: string,"status"?: Database["public"]['Enums']["recension_status"],"text"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "recensioner_profil_id_fkey"
+      columns: ["profil_id"]
+isOneToOne: false
+      referencedRelation: "profiler"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "recensioner_sak_id_fkey"
+      columns: ["sak_id"]
+isOneToOne: false
+      referencedRelation: "saker"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"sak_relationer": {
                   Row: {
                     "barn_id": string,"foralder_id": string,"id": string,"primar": boolean,"skapad": string,"status": Database["public"]['Enums']["sak_relation_status"],"typ": Database["public"]['Enums']["sak_relation_typ"]
@@ -173,7 +199,7 @@ isOneToOne: false
                            }
           }
           Enums: {
-            "sak_relation_status": "godkand"|"foreslagen","sak_relation_typ": "variant"|"underart","sak_status": "synlig"|"granskas"|"dold"
+            "recension_status": "synlig"|"granskas"|"dold","sak_relation_status": "godkand"|"foreslagen","sak_relation_typ": "variant"|"underart","sak_status": "synlig"|"granskas"|"dold"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -293,7 +319,7 @@ export const Constants = {
           }
         },"public": {
           Enums: {
-            "sak_relation_status": ["godkand", "foreslagen"],"sak_relation_typ": ["variant", "underart"],"sak_status": ["synlig", "granskas", "dold"]
+            "recension_status": ["synlig", "granskas", "dold"],"sak_relation_status": ["godkand", "foreslagen"],"sak_relation_typ": ["variant", "underart"],"sak_status": ["synlig", "granskas", "dold"]
           }
         }
 } as const
