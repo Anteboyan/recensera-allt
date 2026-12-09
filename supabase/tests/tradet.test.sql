@@ -6,7 +6,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(24);
+select plan(37);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-00000000a001', 'admin@test.test'),
@@ -235,6 +235,137 @@ select throws_ok(
   null,
   'Typen kan bara vara variant eller underart'
 );
+
+
+-- Funktionerna för trädet (T32). Nya saker: Topp > Mitt > Botten, och Annan.
+insert into public.saker (id, namn, slug, status, toppkategori) values
+  ('00000000-0000-0000-0000-000000000101', 'Pgtaptrad Topp', 'pgtaptrad-topp', 'synlig', true),
+  ('00000000-0000-0000-0000-000000000102', 'Pgtaptrad Mitt', 'pgtaptrad-mitt', 'synlig', false),
+  ('00000000-0000-0000-0000-000000000103', 'Pgtaptrad Botten', 'pgtaptrad-botten', 'synlig', false),
+  ('00000000-0000-0000-0000-000000000104', 'Pgtaptrad Annan', 'pgtaptrad-annan', 'synlig', false);
+
+set local role authenticated;
+set local request.jwt.claims = '{"sub": "00000000-0000-0000-0000-00000000a001", "role": "authenticated"}';
+
+select lives_ok(
+  $$select public.koppla_foralder('00000000-0000-0000-0000-000000000102',
+    '00000000-0000-0000-0000-000000000101', 'underart', false)$$,
+  'Admin kan koppla en förälder'
+);
+
+select is(
+  (select primar from public.sak_relationer where barn_id = '00000000-0000-0000-0000-000000000102'),
+  true,
+  'Den första föräldern blir alltid primär'
+);
+
+select public.koppla_foralder('00000000-0000-0000-0000-000000000103',
+  '00000000-0000-0000-0000-000000000102', 'underart', true);
+select public.koppla_foralder('00000000-0000-0000-0000-000000000103',
+  '00000000-0000-0000-0000-000000000104', 'variant', false);
+
+select is(
+  (select foralder_id from public.sak_relationer
+    where barn_id = '00000000-0000-0000-0000-000000000103' and primar),
+  '00000000-0000-0000-0000-000000000102'::uuid,
+  'En andra förälder som inte är primär ändrar inte vilken som är primär'
+);
+
+select lives_ok(
+  $$select public.byt_primar_foralder('00000000-0000-0000-0000-000000000103',
+    '00000000-0000-0000-0000-000000000104')$$,
+  'Admin kan byta primär förälder'
+);
+
+select is(
+  (select foralder_id from public.sak_relationer
+    where barn_id = '00000000-0000-0000-0000-000000000103' and primar),
+  '00000000-0000-0000-0000-000000000104'::uuid,
+  'Efter bytet är den nya föräldern primär, och bara den'
+);
+
+select throws_ok(
+  $$select public.byt_primar_foralder('00000000-0000-0000-0000-000000000103',
+    '00000000-0000-0000-0000-000000000101')$$,
+  'P0002',
+  null,
+  'Byte till en sak som inte är förälder stoppas'
+);
+
+select lives_ok(
+  $$select public.koppla_foralder('00000000-0000-0000-0000-000000000104',
+    '00000000-0000-0000-0000-000000000101', 'variant', false)$$,
+  'Annan får Topp som förälder'
+);
+
+-- Koppla med primar = true flyttar primärmärkningen tillbaka till Mitt via en ny väg:
+-- först tas den gamla kopplingen bort, sedan kopplas Mitt som primär.
+delete from public.sak_relationer
+  where barn_id = '00000000-0000-0000-0000-000000000103'
+    and foralder_id = '00000000-0000-0000-0000-000000000102';
+select public.koppla_foralder('00000000-0000-0000-0000-000000000103',
+  '00000000-0000-0000-0000-000000000102', 'underart', true);
+
+select is(
+  (select foralder_id from public.sak_relationer
+    where barn_id = '00000000-0000-0000-0000-000000000103' and primar),
+  '00000000-0000-0000-0000-000000000102'::uuid,
+  'koppla_foralder med primär flyttar primärmärkningen'
+);
+
+set constraints public.sak_relationer_minst_en_primar immediate;
+set constraints public.sak_relationer_minst_en_primar deferred;
+
+select results_eq(
+  $$select namn collate "default" from public.brodsmulor('00000000-0000-0000-0000-000000000103')$$,
+  array['Pgtaptrad Topp', 'Pgtaptrad Mitt', 'Pgtaptrad Botten'],
+  'Brödsmulorna går genom flera nivåer, uppifrån'
+);
+
+reset role;
+
+-- Inloggad icke-admin och besökare får inte ändra trädet.
+set local role authenticated;
+set local request.jwt.claims = '{"sub": "00000000-0000-0000-0000-00000000b002", "role": "authenticated"}';
+
+select throws_ok(
+  $$select public.koppla_foralder('00000000-0000-0000-0000-000000000104',
+    '00000000-0000-0000-0000-000000000102', 'variant', false)$$,
+  '42501',
+  null,
+  'Inloggad icke-admin får inte koppla föräldrar'
+);
+
+select throws_ok(
+  $$select public.byt_primar_foralder('00000000-0000-0000-0000-000000000103',
+    '00000000-0000-0000-0000-000000000104')$$,
+  '42501',
+  null,
+  'Inloggad icke-admin får inte byta primär förälder'
+);
+
+reset role;
+
+update public.saker set status = 'dold' where id = '00000000-0000-0000-0000-000000000102';
+
+set local role anon;
+set local request.jwt.claims = '{"role": "anon"}';
+
+select throws_ok(
+  $$select public.koppla_foralder('00000000-0000-0000-0000-000000000104',
+    '00000000-0000-0000-0000-000000000102', 'variant', false)$$,
+  '42501',
+  null,
+  'Besökare får inte köra koppla_foralder'
+);
+
+select results_eq(
+  $$select namn collate "default" from public.brodsmulor('00000000-0000-0000-0000-000000000103')$$,
+  array['Pgtaptrad Botten'],
+  'För besökare slutar brödsmulorna vid en dold förälder'
+);
+
+reset role;
 
 select * from finish();
 

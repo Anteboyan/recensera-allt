@@ -143,8 +143,19 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
-            "is_admin":
+            "brodsmulor":
+{ Args: { "sak": string }; Returns: {
+              "id": string,"namn": string,"niva": number,"slug": string
+            }[]
+                           },
+"byt_primar_foralder":
+{ Args: { "barn": string,"foralder": string }; Returns: undefined
+                           },
+"is_admin":
 { Args: Record<PropertyKey, never>; Returns: boolean
+                           },
+"koppla_foralder":
+{ Args: { "barn": string,"foralder": string,"primar"?: boolean,"typ": Database["public"]['Enums']["sak_relation_typ"] }; Returns: string
                            }
           }
           Enums: {

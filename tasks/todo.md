@@ -81,7 +81,7 @@ Ta en uppgift i taget, uppifrån. Bocka av först när kontrollen är grön. Sta
   - Kontroll: `pnpm db:test` grönt.
   - Filer: `supabase/migrations/<tid>_sak_relationer.sql`, `supabase/tests/tradet.test.sql`, `src/lib/supabase/types.ts`
 
-- [ ] **T32. Funktioner för trädet** *(föreslå `/model opus`)*
+- [x] **T32. Funktioner för trädet** *(föreslå `/model opus`)*
   - Krav: `koppla_foralder()`, `byt_primar_foralder()` (bara admin, säker `search_path`) och `brodsmulor()` (`security invoker`). `grant execute` uttryckligen. pgTAP först.
   - Kontroll: `pnpm db:test` grönt med test för första föräldern blir primär, byte av primär, icke-admin nekas, brödsmulor genom flera nivåer och att en dold förälder inte syns för besökare.
   - Filer: `supabase/migrations/<tid>_tradfunktioner.sql`, `supabase/tests/tradet.test.sql`, `src/lib/supabase/types.ts`
