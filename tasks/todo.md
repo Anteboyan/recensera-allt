@@ -19,7 +19,7 @@ Ta en uppgift i taget, uppifrån. Bocka av först när kontrollen är grön. Sta
   - Kontroll: `pnpm db:test` grönt med test för läsning per roll (besökare, annan inloggad, ägare, admin), dolt omdöme och omdöme om dold sak, insert bara som sig själv, betyg 0 och 6, text 139 och 140 tecken, dubblett per sak, `andrad` (tom vid insert, orörd vid statusbyte), att `sak_id` och `profil_id` inte går att ändra och att ingen kan radera.
   - Filer: `supabase/migrations/<tid>_recensioner.sql`, `supabase/tests/recensioner.test.sql`, `src/lib/supabase/types.ts`
 
-- [ ] **T38. Ditt omdöme på sakens sida**
+- [x] **T38. Ditt omdöme på sakens sida**
   - Krav: på `/kontrollrum/saker/[id]` en ruta "Ditt omdöme" med betyg 1–5, rubrik (frivillig) och text med teckenräknare ("23 tecken kvar till 140"). Spara, ändra och "Dölj omdömet" (sätter `dold`), och "Visa igen" för ett dolt. Saknas profil visas en länk till "Min profil" i stället. Fel från databasen visas på svenska.
   - Kontroll: enhetstester för validering och felöversättning, klicktester för skriva, ändra, dölja, för kort text och saknad profil. `pnpm build` grönt.
   - Filer: `src/app/kontrollrum/saker/[id]/omdome-formular.tsx`, `src/app/kontrollrum/saker/[id]/page.tsx`, `src/lib/omdomen/*`, `tests/unit/omdome-validering.test.ts`, `tests/e2e/omdomen.spec.ts`

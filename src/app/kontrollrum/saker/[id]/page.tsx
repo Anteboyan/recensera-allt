@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { requireAdmin } from "@/lib/auth";
+import { saveOmdome, setOmdomeSynligt } from "@/lib/omdomen/actions";
 import { hideSak, updateSak } from "@/lib/saker/actions";
 import { addAlias, addTagg, removeAlias, removeTagg } from "@/lib/saker/alias-taggar";
 import { addForalder, bytPrimar, removeForalder } from "@/lib/saker/tradet";
@@ -11,6 +12,7 @@ import { SakFormular } from "../sak-formular";
 import { ForalderFormular } from "./foralder-formular";
 import { ForalderKnappar } from "./foralder-knappar";
 import { LaggTillFormular } from "./lagg-till-formular";
+import { OmdomeFormular } from "./omdome-formular";
 
 const svenska = new Intl.Collator("sv");
 
@@ -21,7 +23,7 @@ export const instant = false;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export default async function SakPage({ params }: PageProps<"/kontrollrum/saker/[id]">) {
-  await requireAdmin();
+  const claims = await requireAdmin();
   const { id } = await params;
   if (!UUID.test(id)) notFound();
 
@@ -35,22 +37,38 @@ export default async function SakPage({ params }: PageProps<"/kontrollrum/saker/
   if (!sak) notFound();
 
   // Kolumnerna namn har svensk sortering i databasen (sv-x-icu).
-  const [aliasSvar, sakTaggarSvar, taggarSvar, smulSvar, foraldrarSvar, barnSvar, sakerSvar] =
-    await Promise.all([
-      supabase.from("alias").select("id, namn").eq("sak_id", sak.id).order("namn"),
-      supabase.from("sak_taggar").select("taggar(id, namn)").eq("sak_id", sak.id),
-      supabase.from("taggar").select("namn").order("namn"),
-      supabase.rpc("brodsmulor", { sak: sak.id }),
-      supabase
-        .from("sak_relationer")
-        .select("id, typ, primar, foralder:saker!sak_relationer_foralder_id_fkey(id, namn)")
-        .eq("barn_id", sak.id),
-      supabase
-        .from("sak_relationer")
-        .select("id, typ, barn:saker!sak_relationer_barn_id_fkey(id, namn)")
-        .eq("foralder_id", sak.id),
-      supabase.from("saker").select("id, namn, status").order("namn"),
-    ]);
+  const [
+    aliasSvar,
+    sakTaggarSvar,
+    taggarSvar,
+    smulSvar,
+    foraldrarSvar,
+    barnSvar,
+    sakerSvar,
+    profilSvar,
+    omdomeSvar,
+  ] = await Promise.all([
+    supabase.from("alias").select("id, namn").eq("sak_id", sak.id).order("namn"),
+    supabase.from("sak_taggar").select("taggar(id, namn)").eq("sak_id", sak.id),
+    supabase.from("taggar").select("namn").order("namn"),
+    supabase.rpc("brodsmulor", { sak: sak.id }),
+    supabase
+      .from("sak_relationer")
+      .select("id, typ, primar, foralder:saker!sak_relationer_foralder_id_fkey(id, namn)")
+      .eq("barn_id", sak.id),
+    supabase
+      .from("sak_relationer")
+      .select("id, typ, barn:saker!sak_relationer_barn_id_fkey(id, namn)")
+      .eq("foralder_id", sak.id),
+    supabase.from("saker").select("id, namn, status").order("namn"),
+    supabase.from("profiler").select("id").eq("id", claims.sub).maybeSingle(),
+    supabase
+      .from("recensioner")
+      .select("id, betyg, rubrik, text, status")
+      .eq("sak_id", sak.id)
+      .eq("profil_id", claims.sub)
+      .maybeSingle(),
+  ]);
   for (const svar of [
     aliasSvar,
     sakTaggarSvar,
@@ -59,6 +77,8 @@ export default async function SakPage({ params }: PageProps<"/kontrollrum/saker/
     foraldrarSvar,
     barnSvar,
     sakerSvar,
+    profilSvar,
+    omdomeSvar,
   ]) {
     if (svar.error) throw new Error(`Kunde inte hämta saken: ${svar.error.message}`);
   }
@@ -83,6 +103,7 @@ export default async function SakPage({ params }: PageProps<"/kontrollrum/saker/
     .filter((s) => s.status !== "dold" && !upptagna.has(s.id))
     .map((s) => s.namn);
   const dold = (id: string) => (dolda.has(id) ? " (dold)" : "");
+  const omdome = omdomeSvar.data;
 
   return (
     <main>
@@ -111,6 +132,29 @@ export default async function SakPage({ params }: PageProps<"/kontrollrum/saker/
         <form action={hideSak.bind(null, sak.id)}>
           <button type="submit">Dölj</button>
         </form>
+      )}
+
+      <h2>Ditt omdöme</h2>
+      {!profilSvar.data ? (
+        <p>
+          Välj ett smeknamn i <Link href="/kontrollrum/profil">Min profil</Link> innan du skriver
+          ett omdöme.
+        </p>
+      ) : (
+        <>
+          {omdome?.status === "dold" && <p>Omdömet är dolt.</p>}
+          <OmdomeFormular
+            action={saveOmdome.bind(null, { id: sak.id, namn: sak.namn })}
+            omdome={omdome}
+          />
+          {omdome && (
+            <form action={setOmdomeSynligt.bind(null, sak.id, omdome.id, omdome.status === "dold")}>
+              <button type="submit">
+                {omdome.status === "dold" ? "Visa igen" : "Dölj omdömet"}
+              </button>
+            </form>
+          )}
+        </>
       )}
 
       <h2 id="foraldrar-rubrik">Föräldrar</h2>
