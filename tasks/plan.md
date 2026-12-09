@@ -1,55 +1,46 @@
-# Plan: sakregister
+# Plan: omdomen
 
-Bygger `specs/sakregister.md` i fyra etapper. Numreringen fortsätter från grund (etapp 1–4, T1–T19), som ligger i `tasks/arkiv/`. Varje etapp slutar med en kontrollpunkt där Claude Code stannar och Anton provar själv. Från etapp 6 körs etappens migreringar mot staging vid kontrollpunkten och mot skarpt först efter Antons klartecken, före merge (rutinen i specen).
+Bygger `specs/omdomen.md` i två etapper. Numreringen fortsätter från sakregister (etapp 5–8, T20–T34), som ligger i `tasks/arkiv/`. Varje etapp slutar med en kontrollpunkt där Claude Code stannar och Anton provar själv. Etappens migreringar körs mot staging vid kontrollpunkten och mot skarpt först efter Antons klartecken, före merge (rutinen i `README.md`).
 
-## Etapp 5: testmiljö
+## Etapp 9: profiler och omdömen
 
-Ett staging-projekt i Supabase som förhandsadresserna på Vercel pekar på, så att migreringar kan provas innan de körs skarpt.
+Tabellerna `profiler` och `recensioner`, sidan "Min profil" och rutan "Ditt omdöme" på sakens sida i kontrollrummet.
 
-- Uppgifter: T22a (görs först), T20–T23
-- Gren: `etapp-5-testmiljo`
-- Kräver Antons händer: skapa projektet, inställningar i Supabase-panelen och Vercel, klartecken före varje `db push`.
+- Uppgifter: T35–T38
+- Gren: `etapp-9-omdomen`
+- Föreslå `/model opus` för T37 (RLS för flera roller och en trigger).
 
-**Kontrollpunkt 5:** Anton öppnar en förhandsadress, loggar in mot staging och når `/kontrollrum`. Den skarpa sajten är opåverkad.
+**Kontrollpunkt 9:** Anton sätter sitt smeknamn och skriver, ändrar och döljer ett omdöme om Måndag, lokalt och på förhandsadressen. En text under 140 tecken ger ett meddelande på svenska.
 
-## Etapp 6: saker
+## Etapp 10: svar och saksiffror
 
-Tabellen `saker`, de elva toppkategorierna och kontrollrummets lista och formulär för saker.
+Svarsreglerna i databasen, saksiffrorna som räknas om automatiskt, siffrorna och listan "Mina omdömen" i kontrollrummet, och till sist allt ut skarpt.
 
-- Uppgifter: T24–T27
-- Gren: `etapp-6-saker`
+- Uppgifter: T39–T42
+- Gren: `etapp-10-saksiffror`
+- Föreslå `/model opus` för T39 och T40 (triggrar och en funktion med `security definer`).
 
-**Kontrollpunkt 6:** Anton skapar, ändrar och döljer en sak lokalt och på förhandsadressen. De elva toppkategorierna syns i listan.
+**Kontrollpunkt 10 (omdomen klart):** Anton gör testet under "Klart när" i specen, skarpt.
 
-## Etapp 7: alias och taggar
+## Beroenden
 
-Andra namn på saker, regeln att namn och alias inte får krocka, och fria taggar.
-
-- Uppgifter: T28–T30
-- Gren: `etapp-7-alias-taggar`
-- Föreslå `/model opus` för T28 (trigger över två tabeller).
-
-**Kontrollpunkt 7:** Anton lägger till aliaset "Måndagar" och taggen "jobbigt" på Måndag. Ett alias som krockar med ett saknamn ger ett felmeddelande på svenska.
-
-## Etapp 8: trädet
-
-Föräldrar och barn med databasregler för cykler och primär förälder, brödsmulor, och till sist allt ut skarpt.
-
-- Uppgifter: T31–T34
-- Gren: `etapp-8-tradet`
-- Föreslå `/model opus` för T31 och T32 (svåraste databaslogiken hittills).
-
-**Kontrollpunkt 8 (sakregister klart):** Anton gör testet under "Klart när" i specen, skarpt.
+```
+T35 profiler ─→ T36 Min profil
+      │
+      └─→ T37 recensioner ─→ T38 Ditt omdöme
+                 │
+                 ├─→ T39 svar
+                 └─→ T40 saksiffror ─→ T41 siffror och lista ─→ T42 skarpt
+```
 
 ## Risker
 
 | Risk | Vad vi gör |
 |---|---|
-| Trädreglerna (cykler, exakt en primär) är den svåraste databaslogiken hittills | Egen etapp, Opus, pgTAP-test skrivs först för varje regel. "Minst en primär" kontrolleras i slutet av transaktionen. |
-| Namnkrock mellan två tabeller går inte att lösa med en vanlig unik-regel | Trigger på båda tabellerna. Två samtidiga skrivningar kan i teorin slinka förbi, men med Anton ensam är det försumbart. Kan stängas med lås senare. |
-| Svensk sortering i databasen (ICU) finns kanske inte i Supabase | Kontrolleras i T25. Annars sorteras i koden med `Intl.Collator("sv")`. |
-| Staging och skarpt glider isär | Samma migreringar i samma ordning, alltid `--dry-run` först. Staging får återställas om det behövs. |
-| Gratisprojekt i Supabase pausas efter en tids inaktivitet | Anton väcker staging i panelen vid behov. Gränserna kontrolleras i T20. |
-| Inloggningslänken gick alltid till Site URL, så förhandsadresser kunde inte logga in | T22a: koden skickar med adressen och mallen använder `{{ .RedirectTo }}`. Jokertecken stöds (kontrollerat 8 december 2026). |
-| Ändringar av alias, taggar och relationer loggas inte förrän `logg` finns | Godtagbart med Anton ensam. Saker raderas aldrig, bara döljs. |
-| Formulärvalidering frestar till nytt paket | Ingen ny dependency utan fråga. Enkel egen validering räcker. |
+| Reglerna gäller alla användare, men i steg 1 finns bara Anton | pgTAP-testerna skapar minst två påhittade användare och provar varje regel som ägare, annan inloggad, besökare och admin |
+| Utan profil kan Anton inte skriva omdömen | T38 visar en tydlig länk till "Min profil" i stället för formuläret |
+| `rakna_om_saksiffror()` kör med `security definer` | Tom `search_path`, fullt kvalificerade namn, ingen `execute` till `anon` eller `authenticated`. Test att ingen kan skriva i `saksiffror` direkt |
+| Omräkning av hela tabellen blir långsam med många saker | Godtagbart i steg 1. Står som öppen fråga i specen |
+| En användare kan ta fram ett omdöme som admin dolt | Ingen risk i steg 1. Stängs med modereringen i steg 2 (öppen fråga i specen) |
+| Svarsregeln kan inte provas i gränssnittet | Den provas bara i pgTAP. Inget gränssnitt för svar i steg 1 |
+| Formuläret frestar till nytt paket för validering | Ingen ny dependency utan fråga. Enkel egen validering räcker, som i sakregister |
