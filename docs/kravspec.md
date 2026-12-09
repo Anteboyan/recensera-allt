@@ -72,6 +72,20 @@ Söket ska förstå betydelse. Den som skriver "gruset under cykeln" ska hitta "
 
 Den som läser flera recensioner i samma stil eller kategori får förslag på fler. Underlaget är taggar, varianter och vad andra med liknande smak läser.
 
+### Namn, kategorier och dubbletter (beslutat 9 december 2026)
+
+- **Namnet är den som skapar sakens.** "Känslan av att somna på soffan" får heta så. Ingen döper om en sak för att den ska passa in, bara vid rena fel (stavfel, kränkande). Kontrollrummet sköter det.
+- **Liten städning när namnet sparas:** stor bokstav först, automatiskt. Rättstavning ges bara som förslag ord för ord, och användaren väljer själv, så att påhittade ord och dialektala varianter med en poäng får stå kvar. Hur förslagen tas fram (webbläsarens stavningskontroll, en svensk ordlista eller AI) avgörs när skrivläget byggs.
+- **Hjälpa till, inte göra om.** Systemet påpekar och föreslår, men ändrar aldrig något synligt utan att användaren valt det. Ser ett namn ut som ett slarvfel visas en fråga innan något sparas, till exempel "Namnet slutar med ett citattecken som saknar sin partner. Menade du tider?", med valen att använda förslaget eller spara som det skrevs. Det gäller citattecken eller parenteser utan partner, punkt eller komma sist och namn med bara versaler. Frågetecken och utropstecken påpekas inte. Det enda som ändras utan fråga är det som inte syns: mellanslag i kanterna och flera mellanslag i rad. Senare kommer "Menar du …?" för namn som nästan krockar (delen `sok`) och stavningsförslag (skrivläget).
+- **Taggar sparas med små bokstäver** ("jobbigt", "mysigt"). Hur de visas kan designen bestämma senare.
+- **Trädet växer underifrån.** En ny sak kan ligga direkt under ett huvudfack. En mellannivå, till exempel *Sova* under *Känslor och tillstånd*, föreslås först när minst tre saker passar i den, och högst fyra nivåer under ett huvudfack. En mellannivå är också en sak som går att recensera.
+- **Sök först.** Man söker efter det man vill skriva om. Söket letar på betydelse och stavning i namn och alias och visar "Finns det redan här?" innan en ny sak skapas.
+- **Kategorin är förvald.** När saken är ny kommer man till skrivläget med en primär förälder förvald av systemet. Man kan byta:
+  - Väljer man en av de föräldrar systemet redan föreslagit (till exempel *Soffa* i stället för *Sova*) går det igenom direkt. Det valda blir primär förälder och det andra en extra förälder.
+  - Väljer man något systemet inte alls kopplat till saken får saken status `granskas` och publiceras först när Anton godkänt.
+- **Möjliga dubbletter väntar.** Visade söket en sak som liknar och användaren skapar en ny ändå, sparas den med status `granskas` och flaggan "Dubbelkolla" i kontrollrummet. Den publiceras först efter koll. Anton slår ihop (den nya blir alias och recensionerna flyttas) eller släpper fram den som egen sak.
+- **Sammanslagning** (vad som händer med recensioner, betyg och adresser) har ingen spec än. Den skrivs i `kontrollrum` eller `omdomen`.
+
 ## Regler och moderering
 
 Reglerna är få och enkla: betyg 1–5, en recension per sak och person, och roller men aldrig privatpersoner.

@@ -37,6 +37,52 @@ export type Database = {
                   Relationships: [
                     
                   ]
+                },"alias": {
+                  Row: {
+                    "id": string,"namn": string,"sak_id": string,"skapad": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "id"?: string,"namn": string,"sak_id": string,"skapad"?: string
+                  }
+                  Update: {
+                    "id"?: string,"namn"?: string,"sak_id"?: string,"skapad"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "alias_sak_id_fkey"
+      columns: ["sak_id"]
+isOneToOne: false
+      referencedRelation: "saker"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"sak_taggar": {
+                  Row: {
+                    "id": string,"sak_id": string,"satt_av": string | null,"skapad": string,"tagg_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "id"?: string,"sak_id": string,"satt_av"?: string | null,"skapad"?: string,"tagg_id": string
+                  }
+                  Update: {
+                    "id"?: string,"sak_id"?: string,"satt_av"?: string | null,"skapad"?: string,"tagg_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "sak_taggar_sak_id_fkey"
+      columns: ["sak_id"]
+isOneToOne: false
+      referencedRelation: "saker"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "sak_taggar_tagg_id_fkey"
+      columns: ["tagg_id"]
+isOneToOne: false
+      referencedRelation: "taggar"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"saker": {
                   Row: {
                     "beskrivning": string | null,"id": string,"namn": string,"skapad": string,"skapad_av": string | null,"slug": string,"status": Database["public"]['Enums']["sak_status"],"toppkategori": boolean
@@ -47,6 +93,20 @@ export type Database = {
                   }
                   Update: {
                     "beskrivning"?: string | null,"id"?: string,"namn"?: string,"skapad"?: string,"skapad_av"?: string | null,"slug"?: string,"status"?: Database["public"]['Enums']["sak_status"],"toppkategori"?: boolean
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"taggar": {
+                  Row: {
+                    "id": string,"namn": string,"skapad": string,"slug": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "id"?: string,"namn": string,"skapad"?: string,"slug": string
+                  }
+                  Update: {
+                    "id"?: string,"namn"?: string,"skapad"?: string,"slug"?: string
                   }
                   Relationships: [
                     
