@@ -8,6 +8,7 @@ import { createClient } from "@/lib/supabase/server";
 
 import type { FormState } from "./actions";
 import { aliasErrorMessage, isTaggSlugConflict, taggErrorMessage } from "./fel";
+import { granskaNamn, readName } from "./namnhjalp";
 import { sammaNamn, slugCandidate, validateAlias, validateTagg } from "./validering";
 
 const MAX_SLUG_ATTEMPTS = 50;
@@ -22,8 +23,11 @@ export async function addAlias(
   formData: FormData,
 ): Promise<FormState> {
   await requireAdmin();
-  const result = validateAlias(formData.get("alias"));
+  const { namn, bekraftat } = readName(formData, "alias");
+  const result = validateAlias(namn);
   if (!result.ok) return { fel: result.fel };
+  const fraga = bekraftat ? null : granskaNamn(result.namn, { subjekt: "Aliaset" });
+  if (fraga) return { fel: null, fraga, varden: { namn: result.namn, beskrivning: "" } };
 
   const supabase = await createClient();
   const { error } = await supabase.from("alias").insert({ sak_id: sakId, namn: result.namn });
@@ -54,8 +58,12 @@ export async function addTagg(
   formData: FormData,
 ): Promise<FormState> {
   await requireAdmin();
-  const result = validateTagg(formData.get("tagg"));
+  const { namn, bekraftat } = readName(formData, "tagg");
+  const result = validateTagg(namn);
   if (!result.ok) return { fel: result.fel };
+  // Taggar sparas med små bokstäver, så versaler behöver inte påpekas.
+  const fraga = bekraftat ? null : granskaNamn(result.namn, { subjekt: "Taggen", versaler: false });
+  if (fraga) return { fel: null, fraga, varden: { namn: result.namn, beskrivning: "" } };
 
   const supabase = await createClient();
   const { data: taggar, error: listError } = await supabase.from("taggar").select("id, namn");

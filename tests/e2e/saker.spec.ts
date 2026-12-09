@@ -144,10 +144,10 @@ test.describe("alias och taggar i kontrollrummet", () => {
     await page.getByRole("button", { name: "Lägg till alias" }).click();
     await expect(page.getByRole("list", { name: "Alias" })).toContainText(alias);
 
-    // En ny sak som heter som aliaset stoppas.
-    await createSak(page, alias.toUpperCase());
+    // En ny sak som heter som aliaset stoppas, oavsett skiftläge.
+    await createSak(page, alias.toLowerCase());
     await expect(page.getByRole("main").getByRole("alert")).toHaveText(
-      `Det finns redan ett alias som heter ${alias.toUpperCase()}.`,
+      `Det finns redan ett alias som heter ${alias.toLowerCase()}.`,
     );
   });
 
@@ -179,5 +179,57 @@ test.describe("alias och taggar i kontrollrummet", () => {
 
     await page.getByRole("button", { name: `Ta bort taggen ${tagg}` }).click();
     await expect(page.getByRole("list", { name: "Taggar" }).getByRole("listitem")).toHaveCount(0);
+  });
+});
+
+test.describe("hjälp med slarvfel i namn", () => {
+  test.beforeEach(async ({ page }) => {
+    await logIn(page, "anton@lokal.test");
+    await expect(page).toHaveURL("/kontrollrum");
+  });
+
+  test("frågar om ett citattecken utan partner och använder förslaget", async ({ page }) => {
+    const namn = `Morgonljus ${run}`;
+    await createSak(page, `"${namn}`, "Ljuset tidigt på morgonen.");
+    const fraga = page.getByRole("main").getByRole("status");
+    await expect(fraga).toContainText(
+      `Namnet börjar med ett citattecken som saknar sin partner. Menade du ${namn}?`,
+    );
+    // Inget är sparat än, och det som skrevs finns kvar.
+    await expect(page).toHaveURL("/kontrollrum/saker/ny");
+    await expect(page.getByLabel("Beskrivning")).toHaveValue("Ljuset tidigt på morgonen.");
+
+    await fraga.getByRole("button", { name: `Använd ”${namn}”` }).click();
+    await expect(page).toHaveURL("/kontrollrum/saker");
+    await expect(row(page, namn)).toBeVisible();
+  });
+
+  test("sparar som det skrevs när man väljer det", async ({ page }) => {
+    const namn = `Kvällssol ${run}.`;
+    await createSak(page, namn);
+    const fraga = page.getByRole("main").getByRole("status");
+    await expect(fraga).toContainText("Namnet slutar med en punkt.");
+    await fraga.getByRole("button", { name: "Spara som jag skrev" }).click();
+    await expect(page).toHaveURL("/kontrollrum/saker");
+    await expect(row(page, namn)).toBeVisible();
+  });
+
+  test("förslaget för ett alias kan leda till en vanlig krock", async ({ page }) => {
+    const namn = `Aliasfråga ${run}`;
+    await createSak(page, namn);
+    await expect(page).toHaveURL("/kontrollrum/saker");
+    await row(page, namn).getByRole("link").click();
+
+    await page.getByLabel("Nytt alias").fill('tider"');
+    await page.getByRole("button", { name: "Lägg till alias" }).click();
+    const fraga = page.getByRole("main").getByRole("status");
+    await expect(fraga).toContainText(
+      "Aliaset slutar med ett citattecken som saknar sin partner. Menade du tider?",
+    );
+    await fraga.getByRole("button", { name: "Använd ”tider”" }).click();
+    await expect(page.getByRole("main").getByRole("alert")).toHaveText(
+      "Det finns redan en sak som heter tider.",
+    );
+    await expect(page.getByRole("list", { name: "Alias" }).getByRole("listitem")).toHaveCount(0);
   });
 });

@@ -4,6 +4,8 @@ import { useActionState } from "react";
 
 import type { FormState } from "@/lib/saker/actions";
 
+import { NamnFraga } from "../namn-fraga";
+
 type Props = {
   action: (prev: FormState, formData: FormData) => Promise<FormState>;
   name: string;
@@ -23,7 +25,14 @@ export function LaggTillFormular({ action, name, label, knapp, forslag }: Props)
       {state.fel && <p role="alert">{state.fel}</p>}
       <p>
         <label htmlFor={name}>{label}</label>
-        <input id={name} name={name} list={listId} autoComplete="off" required />
+        <input
+          id={name}
+          name={name}
+          list={listId}
+          autoComplete="off"
+          defaultValue={state.fraga ? state.varden?.namn : ""}
+          required
+        />
         {forslag && (
           <datalist id={listId}>
             {forslag.map((namn) => (
@@ -35,6 +44,7 @@ export function LaggTillFormular({ action, name, label, knapp, forslag }: Props)
           {knapp}
         </button>
       </p>
+      {state.fraga && <NamnFraga fraga={state.fraga} disabled={pending} />}
     </form>
   );
 }

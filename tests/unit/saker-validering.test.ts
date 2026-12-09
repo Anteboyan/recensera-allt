@@ -221,6 +221,13 @@ describe("validateAlias och validateTagg", () => {
     expect(validateTagg(" jobbigt ")).toEqual({ ok: true, namn: "jobbigt" });
   });
 
+  it("gör flera mellanslag i rad till ett", () => {
+    expect(validateAlias("Första   måndagen")).toEqual({ ok: true, namn: "Första måndagen" });
+    expect(validateTagg("lite  jobbigt")).toEqual({ ok: true, namn: "lite jobbigt" });
+    const sak = validateSak({ namn: "Första \t måndagen", beskrivning: null });
+    expect(sak.ok && sak.data.namn).toBe("Första måndagen");
+  });
+
   it("kräver ett namn", () => {
     expect(validateAlias("  ")).toEqual({ ok: false, fel: "Skriv ett alias." });
     expect(validateTagg(null)).toEqual({ ok: false, fel: "Skriv en tagg." });
