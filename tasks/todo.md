@@ -57,7 +57,7 @@ Ta en uppgift i taget, uppifrån. Bocka av först när kontrollen är grön. Sta
 
 ## Etapp 7: alias och taggar
 
-- [ ] **T28. Tabellen `alias` och namnkrocksregeln** *(föreslå `/model opus`)*
+- [x] **T28. Tabellen `alias` och namnkrocksregeln** *(föreslå `/model opus`)*
   - Krav: migrering för `alias` med RLS och grants. Unikt index på `lower(trim(namn))`. Trigger på både `saker` och `alias` som stoppar ett namn som redan finns i den andra tabellen, med ett tydligt felmeddelande. Besökare ser alias till synliga saker. pgTAP först.
   - Kontroll: `pnpm db:test` grönt med test för alias mot sak, sak mot alias, olika skiftläge, läsning per roll och att alias försvinner med sin sak.
   - Filer: `supabase/migrations/<tid>_alias.sql`, `supabase/tests/alias.test.sql`, `src/lib/supabase/types.ts`

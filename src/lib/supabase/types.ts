@@ -37,6 +37,26 @@ export type Database = {
                   Relationships: [
                     
                   ]
+                },"alias": {
+                  Row: {
+                    "id": string,"namn": string,"sak_id": string,"skapad": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "id"?: string,"namn": string,"sak_id": string,"skapad"?: string
+                  }
+                  Update: {
+                    "id"?: string,"namn"?: string,"sak_id"?: string,"skapad"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "alias_sak_id_fkey"
+      columns: ["sak_id"]
+isOneToOne: false
+      referencedRelation: "saker"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"saker": {
                   Row: {
                     "beskrivning": string | null,"id": string,"namn": string,"skapad": string,"skapad_av": string | null,"slug": string,"status": Database["public"]['Enums']["sak_status"],"toppkategori": boolean

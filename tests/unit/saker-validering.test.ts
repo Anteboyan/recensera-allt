@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { dbErrorMessage, isSlugConflict } from "@/lib/saker/fel";
+import { aliasErrorMessage, dbErrorMessage, isSlugConflict } from "@/lib/saker/fel";
 import { slugCandidate, validateSak, validateStatus } from "@/lib/saker/validering";
 
 describe("validateSak", () => {
@@ -80,6 +80,14 @@ describe("dbErrorMessage", () => {
     expect(dbErrorMessage(error, "")).toBe("Skriv ett namn.");
   });
 
+  it("översätter krock med ett alias när en sak sparas", () => {
+    const error = {
+      code: "23505",
+      message: 'namnet krockar med ett alias "sak_namn_krockar_med_alias"',
+    };
+    expect(dbErrorMessage(error, "Måndagar")).toBe("Det finns redan ett alias som heter Måndagar.");
+  });
+
   it("översätter saknad behörighet", () => {
     expect(dbErrorMessage({ code: "42501", message: "permission denied" }, "x")).toBe(
       "Du har inte behörighet att göra det här.",
@@ -107,5 +115,37 @@ describe("isSlugConflict", () => {
         message: 'duplicate key value violates unique constraint "saker_namn_unik"',
       }),
     ).toBe(false);
+  });
+});
+
+describe("aliasErrorMessage", () => {
+  it("översätter krock med ett annat alias", () => {
+    const error = {
+      code: "23505",
+      message: 'duplicate key value violates unique constraint "alias_namn_unik"',
+    };
+    expect(aliasErrorMessage(error, "Måndagar")).toBe(
+      "Det finns redan ett alias som heter Måndagar.",
+    );
+  });
+
+  it("översätter krock med en saks namn", () => {
+    const error = {
+      code: "23505",
+      message: 'namnet krockar med en sak "alias_namn_krockar_med_sak"',
+    };
+    expect(aliasErrorMessage(error, "Tider")).toBe("Det finns redan en sak som heter Tider.");
+  });
+
+  it("översätter tomt alias och saknad behörighet", () => {
+    expect(
+      aliasErrorMessage(
+        { code: "23514", message: 'violates check constraint "alias_namn_inte_tomt"' },
+        "",
+      ),
+    ).toBe("Skriv ett alias.");
+    expect(aliasErrorMessage({ code: "42501", message: "permission denied" }, "x")).toBe(
+      "Du har inte behörighet att göra det här.",
+    );
   });
 });
