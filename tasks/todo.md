@@ -4,7 +4,7 @@ Ta en uppgift i taget, uppifrån. Bocka av först när kontrollen är grön. Sta
 
 ## Etapp 9: profiler och omdömen
 
-- [ ] **T35. Tabellen `profiler`**
+- [x] **T35. Tabellen `profiler`**
   - Krav: migrering med tabellen enligt specen (`id` → `auth.users`, `smeknamn`, `skapad`). Unikt index på `lower(trim(smeknamn))`, längd 2–30 efter trim. RLS och grants i samma fil: `select` till `anon` och `authenticated`, `insert` och `update (smeknamn)` till `authenticated` med regeln `id = auth.uid()`, ingen `delete`. Lokal `seed.sql` får en profil för den lokala admin och för gästen, och en ny lokal admin utan profil (för klicktestet "saknad profil"). `pnpm db:types` efteråt. pgTAP först.
   - Kontroll: `pnpm db:test` grönt med test för läsning per roll, att man bara kan skriva sin egen rad, att `id` inte går att ändra, smeknamnskrock oavsett skiftläge, för kort och för långt smeknamn och att ingen kan radera.
   - Filer: `supabase/migrations/<tid>_profiler.sql`, `supabase/tests/profiler.test.sql`, `supabase/seed.sql`, `src/lib/supabase/types.ts`

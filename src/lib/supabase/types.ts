@@ -57,6 +57,20 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"profiler": {
+                  Row: {
+                    "id": string,"skapad": string,"smeknamn": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "id": string,"skapad"?: string,"smeknamn": string
+                  }
+                  Update: {
+                    "id"?: string,"skapad"?: string,"smeknamn"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"sak_relationer": {
                   Row: {
                     "barn_id": string,"foralder_id": string,"id": string,"primar": boolean,"skapad": string,"status": Database["public"]['Enums']["sak_relation_status"],"typ": Database["public"]['Enums']["sak_relation_typ"]
