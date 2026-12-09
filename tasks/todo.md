@@ -48,7 +48,7 @@ Ta en uppgift i taget, uppifrån. Bocka av först när kontrollen är grön. Sta
   - Kontroll: pgTAP-test att alla elva finns och är toppkategorier.
   - Filer: `supabase/migrations/<tid>_toppkategorier.sql`, `supabase/tests/saker.test.sql`
 
-- [ ] **T27. Saker i kontrollrummet**
+- [x] **T27. Saker i kontrollrummet**
   - Krav: `/kontrollrum/saker` listar alla saker i svensk ordning med status. "Ny sak" med namn och beskrivning, slug skapas automatiskt. Redigera namn, beskrivning och status ("Dölj" sätter `dold`). Serverfunktioner anropar `requireAdmin()` först. Namnkrock ger "Det finns redan en sak som heter …". Länk från kontrollrummets startsida.
   - Kontroll: klicktester för skapa, ändra, dölja och namnkrock. `pnpm build` grönt.
   - Filer: `src/app/kontrollrum/saker/*`, `src/lib/saker/*`, `tests/unit/saker-validering.test.ts`, `tests/e2e/saker.spec.ts`

@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 import { requireAdmin } from "@/lib/auth";
 
 import { logOut } from "./actions";
@@ -12,6 +14,9 @@ export default async function ControlRoomPage() {
   return (
     <main>
       <h1>Hej Anton</h1>
+      <nav>
+        <Link href="/kontrollrum/saker">Saker</Link>
+      </nav>
       <form action={logOut}>
         <button type="submit">Logga ut</button>
       </form>
