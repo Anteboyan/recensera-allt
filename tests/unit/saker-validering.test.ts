@@ -226,6 +226,11 @@ describe("validateAlias och validateTagg", () => {
     expect(validateTagg(null)).toEqual({ ok: false, fel: "Skriv en tagg." });
   });
 
+  it("sparar taggar med små bokstäver, även Å, Ä och Ö", () => {
+    expect(validateTagg(" Jobbigt ")).toEqual({ ok: true, namn: "jobbigt" });
+    expect(validateTagg("ÅÄÖ-KÄNSLA")).toEqual({ ok: true, namn: "åäö-känsla" });
+  });
+
   it("kräver att en tagg går att göra en adress av", () => {
     expect(validateTagg("!!!")).toEqual({
       ok: false,

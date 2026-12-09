@@ -12,6 +12,7 @@ Del 2 av 7 i steg 1. Godkänd av Anton 8 december 2026. Kartan finns i `SPEC.md`
 - **Slugkrock (beslutat 9 december 2026):** ger två namn samma slug ("Ål" och "Al" blir `al`) provar koden `al-2`, `al-3` och så vidare.
 - **Fast slug (beslutat 9 december 2026):** sluggen sätts när saken skapas och ändras inte när namnet byts. Om adresser ska kunna ändras, med omdirigering, avgörs i `bladdra`.
 - **Check-regler för saker (beslutat 9 december 2026):** databasen stoppar ett namn som är tomt efter trim och en slug som inte matchar `^[a-z0-9]+(-[a-z0-9]+)*$`.
+- **Taggar med små bokstäver (beslutat 9 december 2026):** taggens namn sparas med små bokstäver (svenska regler, Å blir å). Kontrollrummet gör om det innan det sparas. Fler beslut om namn och kategorier står i `docs/kravspec.md` under "Namn, kategorier och dubbletter".
 
 ## Antaganden att bekräfta
 
