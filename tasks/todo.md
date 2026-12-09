@@ -62,7 +62,7 @@ Ta en uppgift i taget, uppifrån. Bocka av först när kontrollen är grön. Sta
   - Kontroll: `pnpm db:test` grönt med test för alias mot sak, sak mot alias, olika skiftläge, läsning per roll och att alias försvinner med sin sak.
   - Filer: `supabase/migrations/<tid>_alias.sql`, `supabase/tests/alias.test.sql`, `src/lib/supabase/types.ts`
 
-- [ ] **T29. Tabellerna `taggar` och `sak_taggar`**
+- [x] **T29. Tabellerna `taggar` och `sak_taggar`**
   - Krav: migrering för båda med RLS och grants enligt specen. Unikt på taggens namn och slug, unikt par i `sak_taggar`. `satt_av` sätts till `auth.uid()` som standard. pgTAP först.
   - Kontroll: `pnpm db:test` grönt med test för läsning och skrivning per roll och dubbletter.
   - Filer: `supabase/migrations/<tid>_taggar.sql`, `supabase/tests/taggar.test.sql`, `src/lib/supabase/types.ts`

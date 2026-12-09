@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 
-import { aliasErrorMessage, dbErrorMessage, isSlugConflict } from "@/lib/saker/fel";
+import {
+  aliasErrorMessage,
+  dbErrorMessage,
+  isSlugConflict,
+  isTaggSlugConflict,
+  taggErrorMessage,
+} from "@/lib/saker/fel";
 import { slugCandidate, validateSak, validateStatus } from "@/lib/saker/validering";
 
 describe("validateSak", () => {
@@ -147,5 +153,57 @@ describe("aliasErrorMessage", () => {
     expect(aliasErrorMessage({ code: "42501", message: "permission denied" }, "x")).toBe(
       "Du har inte behörighet att göra det här.",
     );
+  });
+});
+
+describe("taggErrorMessage", () => {
+  it("översätter dubblett av tagg och dubblett av koppling", () => {
+    expect(
+      taggErrorMessage(
+        {
+          code: "23505",
+          message: 'duplicate key value violates unique constraint "taggar_namn_unik"',
+        },
+        "jobbigt",
+      ),
+    ).toBe("Det finns redan en tagg som heter jobbigt.");
+    expect(
+      taggErrorMessage(
+        {
+          code: "23505",
+          message: 'duplicate key value violates unique constraint "sak_taggar_par_unik"',
+        },
+        "jobbigt",
+      ),
+    ).toBe("Saken har redan taggen jobbigt.");
+  });
+
+  it("översätter tomt namn och ger ett allmänt meddelande annars", () => {
+    expect(
+      taggErrorMessage(
+        { code: "23514", message: 'violates check constraint "taggar_namn_inte_tomt"' },
+        "",
+      ),
+    ).toBe("Skriv en tagg.");
+    expect(taggErrorMessage({ code: "XX000", message: "något" }, "x")).toBe(
+      "Något gick fel. Försök igen.",
+    );
+  });
+});
+
+describe("isTaggSlugConflict", () => {
+  it("känner igen krock på taggens slug", () => {
+    expect(
+      isTaggSlugConflict({
+        code: "23505",
+        message: 'duplicate key value violates unique constraint "taggar_slug_unik"',
+      }),
+    ).toBe(true);
+    expect(
+      isTaggSlugConflict({
+        code: "23505",
+        message: 'duplicate key value violates unique constraint "saker_slug_unik"',
+      }),
+    ).toBe(false);
   });
 });

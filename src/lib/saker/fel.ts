@@ -14,6 +14,10 @@ export function isSlugConflict(error: DbError): boolean {
   return violates(error, "23505", "saker_slug_unik");
 }
 
+export function isTaggSlugConflict(error: DbError): boolean {
+  return violates(error, "23505", "taggar_slug_unik");
+}
+
 export function dbErrorMessage(error: DbError, namn: string): string {
   if (violates(error, "23505", "saker_namn_unik")) {
     return `Det finns redan en sak som heter ${namn}.`;
@@ -35,6 +39,16 @@ export function aliasErrorMessage(error: DbError, namn: string): string {
     return `Det finns redan en sak som heter ${namn}.`;
   }
   if (violates(error, "23514", "alias_namn_inte_tomt")) return "Skriv ett alias.";
+  if (error.code === "42501") return NO_PERMISSION;
+  return GENERIC;
+}
+
+export function taggErrorMessage(error: DbError, namn: string): string {
+  if (violates(error, "23505", "taggar_namn_unik")) {
+    return `Det finns redan en tagg som heter ${namn}.`;
+  }
+  if (violates(error, "23505", "sak_taggar_par_unik")) return `Saken har redan taggen ${namn}.`;
+  if (violates(error, "23514", "taggar_namn_inte_tomt")) return "Skriv en tagg.";
   if (error.code === "42501") return NO_PERMISSION;
   return GENERIC;
 }
