@@ -76,7 +76,7 @@ Ta en uppgift i taget, uppifrån. Bocka av först när kontrollen är grön. Sta
 
 ## Etapp 8: trädet
 
-- [ ] **T31. Tabellen `sak_relationer` och trädreglerna** *(föreslå `/model opus`)*
+- [x] **T31. Tabellen `sak_relationer` och trädreglerna** *(föreslå `/model opus`)*
   - Krav: migrering med enum för typ och status, tabellen, RLS och grants. Regler: unikt par, ingen sak är sin egen förälder, cykelspärr (trigger med rekursiv fråga), högst en primär (unikt delindex), minst en primär (trigger som kontrolleras i slutet av transaktionen), toppkategori får ingen förälder. Besökare ser bara `godkand` där båda sakerna är synliga. pgTAP först, ett test per regel.
   - Kontroll: `pnpm db:test` grönt.
   - Filer: `supabase/migrations/<tid>_sak_relationer.sql`, `supabase/tests/tradet.test.sql`, `src/lib/supabase/types.ts`
