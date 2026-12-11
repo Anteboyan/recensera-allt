@@ -1,13 +1,14 @@
 -- Tester för tabellen recensioner (omdömen): läsning per roll, skrivning bara
 -- som sig själv, reglerna för betyg, text och rubrik, ett omdöme per person och
--- sak, kolumnspärren, andrad och att ingen kan radera. Allt rullas tillbaka.
+-- sak, kolumnspärren, andrad, svarsreglerna och att ingen kan radera. Allt
+-- rullas tillbaka.
 -- Testsakerna heter "Pgtaprec ..." och prövas med två påhittade användare.
 
 begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(39);
+select plan(48);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-00000000a001', 'admin@test.test'),
@@ -363,6 +364,102 @@ select is(
     )),
   4,
   'Inget omdöme har raderats'
+);
+
+-- Svar (svar_till): samma sak, inte på sig själv, bara på synliga omdömen.
+-- Omdömena som det svaras på läggs in med fasta id, så att testet kan peka på
+-- dem även när säkerhetsreglerna döljer dem för den som svarar.
+select has_column('public', 'recensioner', 'svar_till', 'Kolumnen svar_till finns');
+
+insert into public.saker (id, namn, slug, status) values
+  ('00000000-0000-0000-0000-0000000000c4', 'Pgtaprec svar ett', 'pgtaprec-svar-ett', 'synlig'),
+  ('00000000-0000-0000-0000-0000000000c5', 'Pgtaprec svar två', 'pgtaprec-svar-tva', 'synlig'),
+  ('00000000-0000-0000-0000-0000000000c6', 'Pgtaprec svar tre', 'pgtaprec-svar-tre', 'synlig');
+
+insert into public.recensioner (id, sak_id, profil_id, betyg, text, status) values
+  ('00000000-0000-0000-0000-0000000000d1', '00000000-0000-0000-0000-0000000000c4',
+    '00000000-0000-0000-0000-00000000b002', 4, repeat('a', 140), 'synlig'),
+  ('00000000-0000-0000-0000-0000000000d2', '00000000-0000-0000-0000-0000000000c5',
+    '00000000-0000-0000-0000-00000000b002', 4, repeat('a', 140), 'dold'),
+  ('00000000-0000-0000-0000-0000000000d3', '00000000-0000-0000-0000-0000000000c6',
+    '00000000-0000-0000-0000-00000000b002', 4, repeat('a', 140), 'granskas');
+
+-- Andra användaren svarar på första användarens omdömen.
+set local role authenticated;
+set local request.jwt.claims = '{"sub": "00000000-0000-0000-0000-00000000b003", "role": "authenticated"}';
+
+select lives_ok(
+  $$insert into public.recensioner (sak_id, betyg, text, svar_till)
+    values ('00000000-0000-0000-0000-0000000000c4', 2, repeat('s', 140), '00000000-0000-0000-0000-0000000000d1')$$,
+  'Ett svar på någon annans synliga omdöme om samma sak går igenom'
+);
+
+select throws_ok(
+  $$insert into public.recensioner (sak_id, betyg, text, svar_till)
+    values ('00000000-0000-0000-0000-0000000000c5', 2, repeat('s', 140), '00000000-0000-0000-0000-0000000000d1')$$,
+  '23514',
+  'svaret gäller en annan sak "recensioner_svar_annan_sak"',
+  'Ett svar på ett omdöme om en annan sak stoppas'
+);
+
+select throws_ok(
+  $$insert into public.recensioner (sak_id, betyg, text, svar_till)
+    values ('00000000-0000-0000-0000-0000000000c5', 2, repeat('s', 140), '00000000-0000-0000-0000-0000000000d2')$$,
+  '23514',
+  'omdömet är inte synligt "recensioner_svar_ej_synligt"',
+  'Ett svar på ett dolt omdöme stoppas'
+);
+
+select throws_ok(
+  $$insert into public.recensioner (sak_id, betyg, text, svar_till)
+    values ('00000000-0000-0000-0000-0000000000c6', 2, repeat('s', 140), '00000000-0000-0000-0000-0000000000d3')$$,
+  '23514',
+  'omdömet är inte synligt "recensioner_svar_ej_synligt"',
+  'Ett svar på ett omdöme som granskas stoppas'
+);
+
+select throws_ok(
+  $$update public.recensioner set svar_till = null
+    where sak_id = '00000000-0000-0000-0000-0000000000c4'$$,
+  '42501',
+  null,
+  'svar_till går inte att ändra efteråt'
+);
+
+reset role;
+
+select is(
+  (select svar_till from public.recensioner
+    where profil_id = '00000000-0000-0000-0000-00000000b003'
+      and sak_id = '00000000-0000-0000-0000-0000000000c4'),
+  '00000000-0000-0000-0000-0000000000d1'::uuid,
+  'Svaret pekar på omdömet det svarar på'
+);
+
+-- Första användaren försöker svara på sitt eget omdöme.
+set local role authenticated;
+set local request.jwt.claims = '{"sub": "00000000-0000-0000-0000-00000000b002", "role": "authenticated"}';
+
+select throws_ok(
+  $$insert into public.recensioner (sak_id, betyg, text, svar_till)
+    values ('00000000-0000-0000-0000-0000000000c4', 2, repeat('s', 140), '00000000-0000-0000-0000-0000000000d1')$$,
+  '23514',
+  'man kan inte svara på sitt eget omdöme "recensioner_svar_sig_sjalv"',
+  'Ett svar på sitt eget omdöme stoppas'
+);
+
+reset role;
+
+-- Om omdömet som det svaras på försvinner (konto raderat) blir svaret ett
+-- vanligt omdöme. Radering görs här som databasägare.
+delete from public.recensioner where id = '00000000-0000-0000-0000-0000000000d1';
+
+select is(
+  (select svar_till from public.recensioner
+    where profil_id = '00000000-0000-0000-0000-00000000b003'
+      and sak_id = '00000000-0000-0000-0000-0000000000c4'),
+  null,
+  'Svaret blir tomt när omdömet det svarar på försvinner'
 );
 
 select * from finish();

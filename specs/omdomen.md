@@ -94,6 +94,10 @@ Status blir en egen enum-typ, `recension_status`.
 
 **Svarsreglerna** (en trigger på `recensioner`): ett svar och recensionen det svarar på måste gälla samma sak, och man kan inte svara på sitt eget omdöme. Att man bara kan svara en gång följer av regeln "ett omdöme per person och sak". Byggs i en egen migrering efter `recensioner`.
 
+- **Bara synliga omdömen kan få svar (beslutat 9 december 2026).** Ett omdöme som är dolt eller granskas går inte att svara på. Ett svar som redan finns ligger kvar om omdömet det svarar på döljs senare.
+- **`svar_till` sätts bara när omdömet skrivs (beslutat 9 december 2026).** Kolumnen ingår i insert men inte i kolumnspärren för update, så ett omdöme kan inte göras om till ett svar efteråt.
+- Triggern kör med `security definer` och tom `search_path`, så att den ser omdömet det svaras på även när säkerhetsreglerna döljer det för den som svarar.
+
 **`andrad`** sätts till `now()` av en trigger före update när betyg, rubrik eller text ändras.
 
 **Saksiffror:**
@@ -107,8 +111,10 @@ spridning = standardavvikelsen av sakens betyg (tom när n < 2)
 *n* är antalet omdömen om saken, *m* sajtens snitt och *C* = 10. Med m = 3 får en sak med sex femmor viktat 3,75 (exemplet i datamodellen).
 
 - `rakna_om_saksiffror()` räknar om hela tabellen: lägger till och uppdaterar rader och tar bort rader för saker som inte längre har några omdömen. Hela tabellen räknas om eftersom *m* ändras med varje omdöme och då påverkar alla sakers viktade betyg.
-- Den körs av en trigger efter insert, update och delete på `recensioner`, en gång per sats (`for each statement`).
-- `security definer` med tom `search_path` och fullt kvalificerade namn, som `is_admin()`. `execute` ges inte till `anon` eller `authenticated`.
+- Den körs av en trigger efter insert, update av betyg eller status, och delete på `recensioner`, en gång per sats (`for each statement`). Triggern anropar den via en liten triggerfunktion, `recensioner_rakna_om()`, eftersom en triggerfunktion inte kan anropas som en vanlig funktion (beslutat 9 december 2026).
+- `security definer` med tom `search_path` och fullt kvalificerade namn, som `is_admin()`. `execute` ges inte till `anon` eller `authenticated`, varken på omräkningen eller triggerfunktionen.
+- Omräkningen låser `saksiffror` först, så att två omdömen som sparas samtidigt inte skriver över varandra med gamla siffror (beslutat 9 december 2026).
+- Spridning är urvalets standardavvikelse (`stddev_samp`), som är tom av sig själv när *n* < 2 (beslutat 9 december 2026).
 - Lagrade tal avrundas inte. Avrundning till en decimal görs när siffran visas.
 
 ## Säkerhetsregler (RLS)

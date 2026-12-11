@@ -104,6 +104,25 @@ describe("omdomeErrorMessage", () => {
     expect(omdomeErrorMessage(error, "Måndag")).toBe("Du har redan skrivit ett omdöme om Måndag.");
   });
 
+  it("översätter svarsreglerna", () => {
+    const svar = (constraint: string, text: string) => ({
+      code: "23514",
+      message: `${text} "${constraint}"`,
+    });
+    expect(
+      omdomeErrorMessage(svar("recensioner_svar_annan_sak", "svaret gäller en annan sak"), "Måndag"),
+    ).toBe("Ett svar måste gälla samma sak som omdömet det svarar på.");
+    expect(
+      omdomeErrorMessage(
+        svar("recensioner_svar_sig_sjalv", "man kan inte svara på sitt eget omdöme"),
+        "Måndag",
+      ),
+    ).toBe("Du kan inte svara på ditt eget omdöme.");
+    expect(
+      omdomeErrorMessage(svar("recensioner_svar_ej_synligt", "omdömet är inte synligt"), "Måndag"),
+    ).toBe("Omdömet går inte att svara på just nu.");
+  });
+
   it("översätter saknad profil och saknad sak", () => {
     const fk = (constraint: string) => ({
       code: "23503",

@@ -73,14 +73,14 @@ isOneToOne: false
                   ]
                 },"recensioner": {
                   Row: {
-                    "andrad": string | null,"betyg": number,"id": string,"profil_id": string,"rubrik": string | null,"sak_id": string,"skapad": string,"status": Database["public"]['Enums']["recension_status"],"text": string
+                    "andrad": string | null,"betyg": number,"id": string,"profil_id": string,"rubrik": string | null,"sak_id": string,"skapad": string,"status": Database["public"]['Enums']["recension_status"],"svar_till": string | null,"text": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "andrad"?: string | null,"betyg": number,"id"?: string,"profil_id"?: string,"rubrik"?: string | null,"sak_id": string,"skapad"?: string,"status"?: Database["public"]['Enums']["recension_status"],"text": string
+                    "andrad"?: string | null,"betyg": number,"id"?: string,"profil_id"?: string,"rubrik"?: string | null,"sak_id": string,"skapad"?: string,"status"?: Database["public"]['Enums']["recension_status"],"svar_till"?: string | null,"text": string
                   }
                   Update: {
-                    "andrad"?: string | null,"betyg"?: number,"id"?: string,"profil_id"?: string,"rubrik"?: string | null,"sak_id"?: string,"skapad"?: string,"status"?: Database["public"]['Enums']["recension_status"],"text"?: string
+                    "andrad"?: string | null,"betyg"?: number,"id"?: string,"profil_id"?: string,"rubrik"?: string | null,"sak_id"?: string,"skapad"?: string,"status"?: Database["public"]['Enums']["recension_status"],"svar_till"?: string | null,"text"?: string
                   }
                   Relationships: [
                     {
@@ -94,6 +94,12 @@ isOneToOne: false
       columns: ["sak_id"]
 isOneToOne: false
       referencedRelation: "saker"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "recensioner_svar_till_fkey"
+      columns: ["svar_till"]
+isOneToOne: false
+      referencedRelation: "recensioner"
       referencedColumns: ["id"]
     }
                   ]
@@ -163,6 +169,26 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"saksiffror": {
+                  Row: {
+                    "antal": number,"sak_id": string,"skapad": string,"snitt": number,"spridning": number | null,"uppdaterad": string,"viktat": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "antal": number,"sak_id": string,"skapad"?: string,"snitt": number,"spridning"?: number | null,"uppdaterad"?: string,"viktat": number
+                  }
+                  Update: {
+                    "antal"?: number,"sak_id"?: string,"skapad"?: string,"snitt"?: number,"spridning"?: number | null,"uppdaterad"?: string,"viktat"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "saksiffror_sak_id_fkey"
+      columns: ["sak_id"]
+isOneToOne: true
+      referencedRelation: "saker"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"taggar": {
                   Row: {
                     "id": string,"namn": string,"skapad": string,"slug": string
@@ -196,6 +222,9 @@ isOneToOne: false
                            },
 "koppla_foralder":
 { Args: { "barn": string,"foralder": string,"primar"?: boolean,"typ": Database["public"]['Enums']["sak_relation_typ"] }; Returns: string
+                           },
+"rakna_om_saksiffror":
+{ Args: Record<PropertyKey, never>; Returns: undefined
                            }
           }
           Enums: {

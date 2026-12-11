@@ -28,17 +28,17 @@ Ta en uppgift i taget, uppifrån. Bocka av först när kontrollen är grön. Sta
 
 ## Etapp 10: svar och saksiffror
 
-- [ ] **T39. Svarsreglerna** *(föreslå `/model opus`)*
+- [x] **T39. Svarsreglerna** *(föreslå `/model opus`)*
   - Krav: ny migrering som lägger till `svar_till` → `recensioner` (`on delete set null`) och en trigger som stoppar svar på en annan sak och svar på sitt eget omdöme, med tydliga felmeddelanden. Inget gränssnitt. `pnpm db:types` efteråt. pgTAP först.
   - Kontroll: `pnpm db:test` grönt med två påhittade användare: giltigt svar går igenom, svar på annan sak stoppas, svar på sig själv stoppas.
   - Filer: `supabase/migrations/<tid>_svar.sql`, `supabase/tests/recensioner.test.sql`, `src/lib/supabase/types.ts`
 
-- [ ] **T40. Tabellen `saksiffror` och omräkningen** *(föreslå `/model opus`)*
+- [x] **T40. Tabellen `saksiffror` och omräkningen** *(föreslå `/model opus`)*
   - Krav: migrering med tabellen, RLS (läsa när saken är synlig, admin allt) och bara `select`-grant. Funktionen `rakna_om_saksiffror()` med `security definer` och tom `search_path` räknar antal, snitt, viktat (C = 10, *m* = sajtens snitt) och spridning för synliga omdömen, och tar bort rader utan omdömen. Trigger per sats efter insert, update och delete på `recensioner`. Ingen `execute` till `anon` eller `authenticated`. Migreringen räknar också siffrorna för de omdömen som redan finns. pgTAP först.
   - Kontroll: `pnpm db:test` grönt med test för insert, update, dölj, sista omdömet dolt, sex femmor med m = 3 ger 3,75, ingen kan skriva direkt och att besökare inte ser siffror för en dold sak.
   - Filer: `supabase/migrations/<tid>_saksiffror.sql`, `supabase/tests/saksiffror.test.sql`, `src/lib/supabase/types.ts`
 
-- [ ] **T41. Siffror och Mina omdömen i kontrollrummet**
+- [x] **T41. Siffror och Mina omdömen i kontrollrummet**
   - Krav: sakens sida visar antal, snitt med en decimal (`formatSnitt()`) och spridning. Det viktade betyget visas inte. `/kontrollrum/omdomen` listar egna omdömen, nyast först, med sak, betyg, rubrik, status och svenskt datum. Länk från kontrollrummets startsida.
   - Kontroll: enhetstest för `formatSnitt()`, klicktest för siffror efter ändrat betyg och för listan.
   - Filer: `src/app/kontrollrum/omdomen/page.tsx`, `src/app/kontrollrum/saker/[id]/*`, `src/lib/omdomen/*`, `tests/unit/omdome-format.test.ts`, `tests/e2e/omdomen.spec.ts`
